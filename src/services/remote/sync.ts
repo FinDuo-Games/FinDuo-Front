@@ -9,6 +9,7 @@ import { ME, type UserId } from '@/domain/types'
 import { API_URL, hasApi, http, HttpError, setAuthToken } from '@/services/http'
 import { db, defaultProfile, freshState, type DbState } from '@/services/local/db'
 import { readJson, removeKey, writeJson } from '@/services/local/storage'
+import { toast } from '@/shared/composables/feedback'
 
 export const SHARED = ['parties', 'communities', 'teams', 'applications', 'posts', 'reviews'] as const
 export type SharedKey = (typeof SHARED)[number]
@@ -266,17 +267,40 @@ async function pushShared() {
       const h = hash(doc)
       if (snapshot.get(k) === h) continue
       snapshot.set(k, h)
-      jobs.push(http(`/sync/docs/${col}/${encodeURIComponent(doc.id)}`, { method: 'PUT', json: { data: toRemote(doc) } }))
+      jobs.push(
+        http(`/sync/docs/${col}/${encodeURIComponent(doc.id)}`, { method: 'PUT', json: { data: toRemote(doc) } }).catch((e) => {
+          if (e instanceof HttpError && e.status === 403) return restoreDoc(col, doc.id)
+          throw e
+        }),
+      )
     }
     for (const k of [...snapshot.keys()]) {
       if (!k.startsWith(`${col}/`) || seen.has(k)) continue
       snapshot.delete(k)
       const id = k.slice(col.length + 1)
-      /* demo docs never reached the server: 404/403 are expected */
-      jobs.push(http(`/sync/docs/${col}/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => undefined))
+      /* demo docs never reached the server: 404 is expected; 403 = not the author, so it comes back */
+      jobs.push(
+        http(`/sync/docs/${col}/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
+          e instanceof HttpError && e.status === 403 ? restoreDoc(col, id) : undefined,
+        ),
+      )
     }
   }
   await Promise.all(jobs)
+}
+
+/** The server refused a change: show its version again and tell the user. */
+async function restoreDoc(col: SharedKey, id: string) {
+  snapshot.delete(keyOf(col, id))
+  const list = db[col] as { id: string }[]
+  try {
+    const d = await http<RemoteDoc>(`/sync/docs/${col}/${encodeURIComponent(id)}`)
+    applyRemote({ ...d, collection: col })
+  } catch {
+    const i = list.findIndex((x) => x.id === id)
+    if (i >= 0) list.splice(i, 1)
+  }
+  toast('Essa mudança não foi aceita. Alguém mexeu ao mesmo tempo ou você não tem permissão.', 'erro')
 }
 
 /* ---------- realtime ---------- */
