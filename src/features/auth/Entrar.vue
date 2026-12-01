@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
-import { CARDS } from '@/mocks/cards'
+import { usersService } from '@/services/users.service'
 import { useFinduo } from '@/stores/finduo'
 import { animate, reduceMotion } from '@/shared/lib/motion'
 
@@ -14,7 +14,7 @@ type Mode = 'entrar' | 'criar'
 const mode = ref<Mode>(route.query.modo === 'criar' ? 'criar' : 'entrar')
 
 /* mosaico de jogadores ao fundo: três colunas rolando devagar */
-const photos = CARDS.flatMap((c) => c.members.map((m) => m.photo))
+const photos = usersService.all().map((u) => u.photo)
 const columns = [0, 1, 2].map((i) => {
   const col = photos.filter((_, j) => j % 3 === i)
   return [...col, ...col]

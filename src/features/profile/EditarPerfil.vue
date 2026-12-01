@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Camera, ChevronLeft, ImagePlus, X } from 'lucide-vue-next'
+import { CalendarDays, Camera, ChevronLeft, ImagePlus, Lock, X } from 'lucide-vue-next'
 import Avatar from '@/shared/components/Avatar.vue'
 import PlusSheet from '@/features/plus/PlusSheet.vue'
 import GamePicker from '@/shared/components/GamePicker.vue'
-import { INTERESTS, PLATFORMS, SCHEDULES, VIBES, type Schedule } from '@/domain/games'
+import { gameLabel } from '@/domain/games'
+import { clone } from '@/domain/clone'
+import { GOALS, PLAY_STYLES } from '@/domain/types'
+import { INTERESTS, PLATFORMS, VIBES } from '@/domain/games'
 import { MAX_PHOTOS, useFinduo, type Profile } from '@/stores/finduo'
 import { readPhoto } from '@/shared/lib/photo'
 
@@ -13,7 +16,7 @@ const store = useFinduo()
 const router = useRouter()
 
 /* edita uma cópia; só grava ao salvar */
-const draft = ref<Profile>(JSON.parse(JSON.stringify(store.profile)))
+const draft = ref<Profile>(clone(store.profile))
 const tried = ref(false)
 const photoError = ref('')
 
@@ -48,8 +51,21 @@ function toggle<T>(list: T[], v: T, max = Infinity): T[] {
   if (list.includes(v)) return list.filter((x) => x !== v)
   return list.length >= max ? list : [...list, v]
 }
-const toggleSchedule = (s: Schedule) => (draft.value.schedule = toggle(draft.value.schedule, s))
 const MAX_INTERESTS = 8
+const toggleStyle = (s: (typeof PLAY_STYLES)[number]) => (draft.value.styles = toggle(draft.value.styles, s, 3))
+const toggleGoal = (g: (typeof GOALS)[number]) => (draft.value.goals = toggle(draft.value.goals, g, 3))
+const ID_FIELDS = [
+  { key: 'riot', label: 'Riot ID', ph: 'nick#BR1' },
+  { key: 'steam', label: 'Steam', ph: 'Steam ID ou URL' },
+  { key: 'epic', label: 'Epic Games', ph: 'nick na Epic' },
+  { key: 'battletag', label: 'BattleTag', ph: 'nick#1234' },
+  { key: 'discord', label: 'Discord', ph: 'usuário' },
+] as const
+const ACCENTS = ['#8b5cf6', '#f43f5e', '#22c55e', '#38bdf8', '#f59e0b', '#e879f9']
+const setHours = (game: string, v: string) => {
+  const n = Math.max(0, Math.min(99999, Math.round(Number(v) || 0)))
+  draft.value.hours = { ...draft.value.hours, [game]: n }
+}
 const toggleInterest = (i: string) => (draft.value.interests = toggle(draft.value.interests, i, MAX_INTERESTS))
 
 const plusOpen = ref(false)
@@ -64,7 +80,7 @@ function save() {
   gamesError.value = draft.value.games.length ? '' : 'Escolha pelo menos um jogo.'
   if (gamesError.value) return
   draft.value.tag = draft.value.tag.trim()
-  store.profile = JSON.parse(JSON.stringify(draft.value))
+  store.saveProfile(draft.value)
   router.push('/perfil')
 }
 </script>
@@ -165,11 +181,22 @@ function save() {
           </div>
         </fieldset>
         <fieldset class="field">
-          <legend class="label">Quando você joga</legend>
+          <legend class="label">Estilo de jogador <span class="muted">(até 3)</span></legend>
           <div class="chips">
-            <button v-for="s in SCHEDULES" :key="s" type="button" class="chip" :aria-pressed="draft.schedule.includes(s)" @click="toggleSchedule(s)">{{ s }}</button>
+            <button v-for="s in PLAY_STYLES" :key="s" type="button" class="chip" :aria-pressed="draft.styles.includes(s)" :disabled="!draft.styles.includes(s) && draft.styles.length >= 3" @click="toggleStyle(s)">{{ s }}</button>
           </div>
         </fieldset>
+        <fieldset class="field">
+          <legend class="label">Objetivos <span class="muted">(até 3)</span></legend>
+          <div class="chips">
+            <button v-for="g in GOALS" :key="g" type="button" class="chip" :aria-pressed="draft.goals.includes(g)" :disabled="!draft.goals.includes(g) && draft.goals.length >= 3" @click="toggleGoal(g)">{{ g }}</button>
+          </div>
+        </fieldset>
+        <div class="field">
+          <span>Quando você joga</span>
+          <p class="muted small">{{ draft.schedule.length ? draft.schedule.join(', ') : 'Sem horários na agenda' }}</p>
+          <RouterLink to="/disponibilidade" class="btn btn--ghost btn--sm agenda-link"><CalendarDays :size="16" aria-hidden="true" /> Editar agenda semanal</RouterLink>
+        </div>
         <fieldset class="field">
           <legend class="label">Plataforma</legend>
           <div class="chips">
@@ -184,6 +211,41 @@ function save() {
           <button type="button" role="switch" class="switch" :aria-checked="draft.mic" aria-label="Jogo com microfone" @click="draft.mic = !draft.mic">
             <span />
           </button>
+        </div>
+      </section>
+
+      <!-- identidade gamer -->
+      <section class="card" aria-labelledby="ids-title">
+        <h2 id="ids-title" class="section-title">Identidade gamer</h2>
+        <p class="muted small">Opcional. Fica só no seu perfil: nada é conferido com Riot, Steam, Epic, Blizzard ou Discord.</p>
+        <div class="ids">
+          <label v-for="f in ID_FIELDS" :key="f.key" class="field">
+            <span>{{ f.label }}</span>
+            <input v-model.trim="draft.ids[f.key]" class="input" maxlength="40" :placeholder="f.ph" autocomplete="off" />
+          </label>
+        </div>
+      </section>
+
+      <!-- horas -->
+      <section v-if="draft.games.length" class="card" aria-labelledby="hours-title">
+        <h2 id="hours-title" class="section-title">Horas jogadas</h2>
+        <div class="ids">
+          <label v-for="g in draft.games" :key="g.game" class="field">
+            <span>{{ gameLabel(g.game) }}</span>
+            <input class="input" type="number" min="0" max="99999" inputmode="numeric" :value="draft.hours[g.game] ?? ''" placeholder="0" @input="setHours(g.game, ($event.target as HTMLInputElement).value)" />
+          </label>
+        </div>
+      </section>
+
+      <!-- personalização (Plus) -->
+      <section class="card" aria-labelledby="accent-title">
+        <h2 id="accent-title" class="section-title">Cor do perfil <span v-if="!store.isPlus" class="plus-tag"><Lock :size="10" aria-hidden="true" /> Plus</span></h2>
+        <div class="accents" role="radiogroup" aria-label="Cor de destaque do perfil">
+          <button type="button" role="radio" class="accent accent--none" :aria-checked="!draft.accent" aria-label="Padrão" @click="draft.accent = undefined" />
+          <button
+            v-for="c in ACCENTS" :key="c" type="button" role="radio" class="accent" :style="{ background: c }" :aria-checked="draft.accent === c" :aria-label="`Cor ${c}`"
+            @click="store.isPlus ? (draft.accent = c) : (plusOpen = true)"
+          />
         </div>
       </section>
 
@@ -236,6 +298,12 @@ legend { padding: 0; margin-bottom: var(--space-xs); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
 .add { justify-self: start; }
 
+.agenda-link { justify-self: start; }
+.ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.accents { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.accent { width: 2.25rem; height: 2.25rem; border: 0; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15); }
+.accent[aria-checked='true'] { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px #fff; }
+.accent--none { background: var(--gradient-brand); }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
 .switch-title { display: block; font-weight: 500; }
 .switch-sub { display: block; font-size: var(--text-xs); }

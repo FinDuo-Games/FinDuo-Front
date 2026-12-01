@@ -1,7 +1,7 @@
 # FinDuo · Web
 
-Front do FinDuo: app mobile (PWA) pra achar duo, trio, squad ou time pra jogar. Funciona tipo Tinder:
-você passa ou curte jogadores e grupos com vagas abertas, dá match, conversa e monta seu grupo.
+Front do FinDuo: plataforma gamer social mobile (PWA). Deck tipo Tinder pra achar duo, trio, squad ou time,
+"Bora jogar agora", partidas, grupos, agenda, comunidades, times e clãs, feed gamer, chat, reputação e notificações.
 
 O FinDuo não é monolito. Este repositório é **só o front**; o back roda como serviço(s) separado(s)
 e o front fala com ele por HTTP (`VITE_API_URL`). Enquanto o back não existe, tudo roda com dados mock
@@ -20,53 +20,44 @@ npm install
 cp .env.example .env   # opcional: aponte VITE_API_URL pro back quando ele existir
 npm run dev            # http://localhost:5173 (também abre na rede local, pra testar no celular)
 npm run build          # checa tipos e gera dist/ com service worker
+npm test               # testes das regras e serviços (vitest)
 npm run preview        # serve o build, aí dá pra instalar como app
 ```
 
 ## Estrutura
 
-Organizado por funcionalidade. Imports usam o atalho `@/` (= `src/`).
+Organizado em camadas e por funcionalidade. Imports usam o atalho `@/` (= `src/`). Detalhes em
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
 src/
-  main.ts              entrada
-  app/                 casca do app: App.vue (barra de abas, transições) e router.ts (rotas e guardas)
-  features/            uma pasta por área do produto; cada uma tem suas telas e componentes próprios
-    auth/              Entrar.vue (login e cadastro)
-    onboarding/        Onboarding.vue (foto, jogos, bio, fotos)
-    discover/          Descobrir.vue + SwipeCard.vue (deck)
-    matches/           Matches.vue + Chat.vue
-    group/             Grupo.vue
-    profile/           Perfil.vue + EditarPerfil.vue
-    plus/              PlusSheet.vue (oferta do plano)
-  shared/              o que mais de uma feature usa
-    components/        Avatar, Slots, GamePicker
-    lib/               motion (animações), celebrate (Anime.js), photo (recorte de imagem)
-    styles/            tokens.css (cores, raios, espaços) e app.css (base)
-  domain/              regras e catálogos do negócio (games.ts: jogos, elos, funções)
-  services/            acesso ao back separado (http.ts; um arquivo por serviço quando existirem)
-  stores/              estado do app (Pinia)
-  mocks/               dados fake até o back existir (cards.ts)
+  app/        casca (App.vue, 5 abas), rotas, subnavegação
+  domain/     tipos e regras puras: compatibilidade, deck, agenda, partidas, reputação, privacidade, planos
+  mocks/      dados de demonstração (cards, jogadores, mundo)
+  services/   um serviço por área + contratos; local/ = banco persistido, IndexedDB, simulador
+  stores/     Pinia (fatias do banco + derivados)
+  shared/     componentes, composables, animações, estilos
+  features/   telas: auth, onboarding, discover, availability, parties, group, matches, communities,
+              teams, feed, notifications, profile, plus
 ```
 
-Regra: `features/*` pode importar de `shared`, `domain`, `services`, `stores` e `mocks`, mas não de outra feature
-(exceção: `plus`, que é usada como componente por onboarding e profile).
+## Documentação
+
+[AUDIT](docs/AUDIT.md) · [ROADMAP](docs/ROADMAP.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
+[FEATURES](docs/FEATURES.md) · [DATA_MODEL](docs/DATA_MODEL.md) · [INTEGRATIONS](docs/INTEGRATIONS.md) ·
+[FRONTEND_MOCKS](docs/FRONTEND_MOCKS.md)
 
 ## Telas
 
-- **Entrar** (`/entrar`): login e cadastro. Sem conta, qualquer tela leva pra cá.
-- **Cadastro guiado** (`/bem-vindo`): foto de perfil, jogos (qualquer jogo, até 3 no plano grátis), bio e fotos.
-- **Descobrir** (`/`): deck em tela cheia; filtros na URL (`?jogo=valorant&tamanho=3&tipo=grupo`).
-- **Matches** (`/matches`, `/matches/:id`): novos matches e conversas.
-- **Grupo** (`/grupo`): abre um grupo e chama seus matches pras vagas.
-- **Perfil** (`/perfil`, `/perfil/editar`): visão geral e edição.
+Descobrir (`/`, `/agora`) · Partidas (`/partidas`, `/grupo`, `/disponibilidade`) · Comunidades (`/comunidades`, `/feed`,
+`/times`) · Matches (`/matches`, chat) · Perfil (`/perfil`, editar, integrações, privacidade) · `/jogador/:id` ·
+`/notificacoes` · `/plus`. Lista completa em [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Ligando no back
 
 1. Configure `VITE_API_URL` no `.env`.
-2. Crie o serviço em `src/services/` (ex.: `auth.ts`, `deck.ts`) usando `http()` de `services/http.ts`.
-3. Troque a chamada mock no store (`src/stores/finduo.ts`: `signIn()`, `deck()`, `decide()`, `send()`, grupo)
-   pela do serviço, e apague o que sobrar em `src/mocks/`.
+2. Reimplemente cada `src/services/*.service.ts` com `http()` de `services/http.ts`, seguindo `services/contracts.ts`.
+3. Tire o simulador e os mocks. Telas e stores continuam iguais. Ver [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ## Visual
 

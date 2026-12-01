@@ -1,37 +1,9 @@
-import type { GroupSize, Platform, Schedule, Vibe } from '@/domain/games'
+import type { Card, Player } from '@/domain/types'
 
-/** Um jogador na fila ou dentro de um grupo. Tudo aqui é mock até existir back-end. */
-export interface Player {
-  id: string
-  tag: string
-  rank: string
-  role: string
-  /** Foto de perfil. Mock: retratos de exemplo até existir upload no back-end. */
-  photo: string
-}
+/** Tipos moram em `domain/types.ts`; reexportados aqui pra quem ainda importa daqui. */
+export type { Card, Player }
 
-/** Um card do deck: um jogador sozinho procurando grupo, ou um grupo com vagas abertas. */
-export interface Card {
-  id: string
-  kind: 'player' | 'group'
-  name: string
-  game: string
-  size: GroupSize
-  members: Player[]
-  rank: string
-  roles: string[]
-  wants: string[]
-  vibe: Vibe
-  platform: Platform
-  mic: boolean
-  region: string
-  schedule: Schedule[]
-  bio: string
-  /** Mock: se do outro lado também curtiram você. */
-  likesYou: boolean
-}
-
-const photoFor = (id: string) => `https://i.pravatar.cc/640?img=${((Number(id.replace(/\D/g, '')) * 7) % 70) + 1}`
+export const photoFor = (id: string) => `https://i.pravatar.cc/640?img=${((Number(id.replace(/\D/g, '')) * 7) % 70) + 1}`
 const p = (id: string, tag: string, rank: string, role: string): Player => ({ id, tag, rank, role, photo: photoFor(id) })
 
 export const CARDS: Card[] = [
@@ -103,7 +75,7 @@ export const CARDS: Card[] = [
     members: [p('u16', 'clutchless', 'Platina', 'Sentinela')],
     rank: 'Platina', roles: ['Sentinela'], wants: ['Duelista', 'Iniciador'], vibe: 'Casual', platform: 'PC',
     mic: true, region: 'Campinas', schedule: ['Noite'],
-    bio: 'Killjoy de coração. Procuro trio fixo pra jogar depois das 21h.', likesYou: false,
+    bio: 'Killjoy de coração. Procuro trio fixo pra jogar depois das 21h.', likesYou: false, plus: true,
   },
   {
     id: 'c11', kind: 'group', name: 'Base Secreta', game: 'cs2', size: 5,
@@ -117,7 +89,7 @@ export const CARDS: Card[] = [
     members: [p('u21', 'sol.mid', 'Diamante', 'Mid')],
     rank: 'Diamante', roles: ['Mid'], wants: ['Jungle', 'Top'], vibe: 'Tryhard', platform: 'PC',
     mic: true, region: 'Goiânia', schedule: ['Noite', 'Madrugada'],
-    bio: 'Montando time pra Clash. Já tenho mid, falta o resto. Bora levar o troféu.', likesYou: true,
+    bio: 'Montando time pra Clash. Já tenho mid, falta o resto. Bora levar o troféu.', likesYou: true, plus: true,
   },
   {
     id: 'c13', kind: 'player', name: 'kika.ff', game: 'fortnite', size: 2,
@@ -132,5 +104,61 @@ export const CARDS: Card[] = [
     rank: 'Diamante', roles: ['Assalto'], wants: ['Reconhecimento', 'Suporte'], vibe: 'Competitivo', platform: 'PC',
     mic: true, region: 'Florianópolis', schedule: ['Noite'],
     bio: 'Já fui Mestre, quero voltar. Procuro dois que joguem pela zona e não pela kill.', likesYou: true,
+  },
+  {
+    id: 'c15', kind: 'player', name: 'mel.gg', game: 'valorant', size: 2,
+    members: [p('u24', 'mel.gg', 'Ouro', 'Duelista')],
+    rank: 'Ouro', roles: ['Duelista'], wants: ['Controlador', 'Iniciador'], vibe: 'Casual', platform: 'PC',
+    mic: true, region: 'Natal', schedule: ['Noite', 'Fim de semana'],
+    bio: 'Jett e Reyna. Quero duo pra subir de Ouro sem drama. Tenho mic e Discord.', likesYou: true,
+  },
+  {
+    id: 'c16', kind: 'player', name: 'zeca_awp', game: 'cs2', size: 5,
+    members: [p('u25', 'zeca_awp', 'Xerife', 'Entry')],
+    rank: 'Xerife', roles: ['Entry'], wants: ['AWP', 'IGL'], vibe: 'Competitivo', platform: 'PC',
+    mic: true, region: 'Belém', schedule: ['Noite'],
+    bio: 'Entry agressivo. Procuro time pra Premier, treino três vezes por semana.', likesYou: false,
+  },
+  {
+    id: 'c17', kind: 'player', name: 'luna.lol', game: 'lol', size: 2,
+    members: [p('u26', 'luna.lol', 'Platina', 'ADC')],
+    rank: 'Platina', roles: ['ADC'], wants: ['Suporte'], vibe: 'Competitivo', platform: 'PC',
+    mic: false, region: 'São Paulo', schedule: ['Noite', 'Madrugada'],
+    bio: 'ADC de Jinx e Kai’Sa. Procuro suporte de engage pra duo de bot. Prefiro chat.', likesYou: true,
+  },
+  {
+    id: 'c18', kind: 'player', name: 'trovão', game: 'r6', size: 5,
+    members: [p('u27', 'trovão', 'Ouro', 'Entry')],
+    rank: 'Ouro', roles: ['Entry'], wants: ['Suporte', 'Âncora'], vibe: 'Casual', platform: 'PlayStation',
+    mic: true, region: 'Vitória', schedule: ['Tarde', 'Noite'],
+    bio: 'Ash e Zofia. Jogo pra relaxar depois do trampo, mas gosto de estratégia.', likesYou: false,
+  },
+  {
+    id: 'c19', kind: 'player', name: 'pipoca', game: 'fortnite', size: 4,
+    members: [p('u28', 'pipoca', 'Platina', 'Fragger')],
+    rank: 'Platina', roles: ['Fragger'], wants: ['Construtor', 'Suporte'], vibe: 'Só zoeira', platform: 'Xbox',
+    mic: true, region: 'Rio de Janeiro', schedule: ['Fim de semana'],
+    bio: 'Squad de fim de semana. Ganhar é bônus, rir é obrigatório.', likesYou: true,
+  },
+  {
+    id: 'c20', kind: 'player', name: 'kenji', game: 'valorant', size: 5,
+    members: [p('u29', 'kenji', 'Imortal', 'Iniciador')],
+    rank: 'Imortal', roles: ['Iniciador'], wants: ['Duelista', 'Controlador'], vibe: 'Tryhard', platform: 'PC',
+    mic: true, region: 'Curitiba', schedule: ['Noite', 'Madrugada'],
+    bio: 'Sova e Fade. Organizo a Noite da comunidade Valorant Brasil. Procuro time pra campeonato.', likesYou: false, plus: true,
+  },
+  {
+    id: 'c21', kind: 'player', name: 'aurora', game: 'apex', size: 3,
+    members: [p('u30', 'aurora', 'Ouro', 'Suporte')],
+    rank: 'Ouro', roles: ['Suporte'], wants: ['Assalto', 'Reconhecimento'], vibe: 'Aprendendo', platform: 'PC',
+    mic: true, region: 'João Pessoa', schedule: ['Tarde', 'Fim de semana'],
+    bio: 'Aprendendo Lifeline. Também curto RPG de mesa e jogos de aventura.', likesYou: true,
+  },
+  {
+    id: 'c22', kind: 'player', name: 'bruxa.rl', game: 'rocket', size: 2,
+    members: [p('u31', 'bruxa.rl', 'Diamante', 'Goleiro')],
+    rank: 'Diamante', roles: ['Goleiro'], wants: ['Ataque', 'Rotação'], vibe: 'Competitivo', platform: 'PC',
+    mic: false, region: 'Londrina', schedule: ['Noite'],
+    bio: 'Defendo tudo. Procuro alguém que ataque e rotacione direito no 2v2.', likesYou: false,
   },
 ]

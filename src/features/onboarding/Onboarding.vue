@@ -10,12 +10,13 @@ import { MAX_PHOTOS, useFinduo, type Profile } from '@/stores/finduo'
 import { readPhoto } from '@/shared/lib/photo'
 import { animate, haptic, reduceMotion } from '@/shared/lib/motion'
 import { celebrate } from '@/shared/lib/celebrate'
+import { clone } from '@/domain/clone'
 
 const store = useFinduo()
 const router = useRouter()
 
 /* rascunho do perfil; só vai pro store no fim */
-const draft = ref<Profile>(JSON.parse(JSON.stringify(store.profile)))
+const draft = ref<Profile>(clone(store.profile))
 
 const STEPS = ['foto', 'jogos', 'bio', 'fotos'] as const
 type Step = (typeof STEPS)[number] | 'pronto'
@@ -101,7 +102,7 @@ function primary() {
 }
 function finish() {
   draft.value.bio = draft.value.bio.trim()
-  store.profile = JSON.parse(JSON.stringify(draft.value))
+  store.saveProfile(draft.value)
   store.finishOnboarding()
   go('pronto')
   haptic([20, 40, 30])

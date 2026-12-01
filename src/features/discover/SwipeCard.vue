@@ -1,13 +1,26 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ChevronDown, Info, MapPin, Mic, MicOff, Monitor, Clock } from 'lucide-vue-next'
-import type { Card } from '@/mocks/cards'
+import type { Card, Presence } from '@/domain/types'
+import type { Compatibility } from '@/domain/compatibility'
 import { SIZE_LABEL, gameById } from '@/domain/games'
 import Slots from '@/shared/components/Slots.vue'
+import CompatibilityBadge from '@/shared/components/CompatibilityBadge.vue'
+import StatusIndicator from '@/shared/components/StatusIndicator.vue'
+import WhyMatch from '@/shared/components/WhyMatch.vue'
 import { animate, haptic, reduceMotion } from '@/shared/lib/motion'
 
-const props = defineProps<{ card: Card; active: boolean; depth: number; lift?: number; enterFrom?: 'like' | 'pass' | null }>()
-const emit = defineEmits<{ decide: [decision: 'like' | 'pass']; progress: [value: number] }>()
+const props = defineProps<{
+  card: Card
+  active: boolean
+  depth: number
+  lift?: number
+  enterFrom?: 'like' | 'pass' | null
+  compat?: Compatibility
+  presence?: Presence
+  plus?: boolean
+}>()
+const emit = defineEmits<{ decide: [decision: 'like' | 'pass']; progress: [value: number]; upgrade: [] }>()
 
 const game = computed(() => gameById(props.card.game))
 const free = computed(() => props.card.size - props.card.members.length)
@@ -149,6 +162,7 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
           <template v-if="isGroup">{{ free }} {{ free === 1 ? 'vaga' : 'vagas' }}</template>
           <template v-else>Procura {{ SIZE_LABEL[card.size].toLowerCase() }}</template>
         </span>
+        <CompatibilityBadge v-if="compat" :score="compat.score" glass class="pill-compat" />
       </div>
       <div class="title-row">
         <div class="title">
@@ -158,7 +172,11 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
             <span aria-hidden="true">·</span>
             {{ isGroup ? `Grupo de ${SIZE_LABEL[card.size].toLowerCase()}` : card.roles.join(', ') }}
           </p>
-          <p class="where"><MapPin :size="14" aria-hidden="true" /> {{ card.region }}</p>
+          <p class="where">
+            <MapPin :size="14" aria-hidden="true" /> {{ card.region }}
+            <StatusIndicator v-if="presence" :status="presence" label class="where-status" />
+          </p>
+          <p v-if="compat?.reasons[0] && !open" class="top-reason">{{ compat.reasons[0] }}</p>
         </div>
         <button class="info-btn" :aria-expanded="open" :aria-label="open ? 'Fechar detalhes' : 'Ver detalhes'" @click="open = !open">
           <component :is="open ? ChevronDown : Info" :size="20" aria-hidden="true" />
@@ -169,6 +187,7 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 
       <div v-if="open" class="details">
         <p class="bio">{{ card.bio }}</p>
+        <WhyMatch v-if="compat" :compat="compat" :plus="!!plus" dark @upgrade="emit('upgrade')" />
         <div class="block">
           <h3 class="label">Procura</h3>
           <ul class="tags">
@@ -268,7 +287,11 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 .name { font-size: var(--text-3xl); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
 .sub { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); font-size: var(--text-md); color: rgb(255 255 255 / 0.9); }
 .rank { font-weight: 700; }
-.where { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: rgb(255 255 255 / 0.72); }
+.where { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: rgb(255 255 255 / 0.72); }
+.where-status { margin-left: var(--space-xs); --ring: transparent; }
+.where-status :deep(.status-label) { color: rgb(255 255 255 / 0.85); }
+.top-reason { font-size: var(--text-sm); font-weight: 600; color: #bbf7d0; }
+.pill-compat { margin-left: auto; }
 
 .info-btn {
   flex: none;

@@ -14,6 +14,8 @@ export interface Game {
   sizes: GroupSize[]
   ranks: string[]
   roles: string[]
+  /** Modos de jogo pra organizar partidas. */
+  modes: string[]
 }
 
 export const GAMES: Game[] = [
@@ -24,6 +26,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3, 5],
     ranks: ['Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Diamante', 'Ascendente', 'Imortal', 'Radiante'],
     roles: ['Duelista', 'Controlador', 'Iniciador', 'Sentinela'],
+    modes: ['Competitivo', 'Premier', 'Sem classificação', 'Spike Rush', 'Personalizada'],
   },
   {
     id: 'cs2',
@@ -32,6 +35,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3, 5],
     ranks: ['Prata', 'Ouro', 'AK', 'Xerife', 'Águia', 'Supremo', 'Global'],
     roles: ['Entry', 'AWP', 'Suporte', 'Lurker', 'IGL'],
+    modes: ['Premier', 'Competitivo', 'Faceit', 'Wingman', 'Casual'],
   },
   {
     id: 'lol',
@@ -40,6 +44,7 @@ export const GAMES: Game[] = [
     sizes: [2, 5],
     ranks: ['Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Esmeralda', 'Diamante', 'Mestre'],
     roles: ['Top', 'Jungle', 'Mid', 'ADC', 'Suporte'],
+    modes: ['Ranqueada Solo/Duo', 'Ranqueada Flex', 'Normal', 'ARAM', 'Clash'],
   },
   {
     id: 'fortnite',
@@ -48,6 +53,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3, 4],
     ranks: ['Bronze', 'Prata', 'Ouro', 'Platina', 'Diamante', 'Elite', 'Campeão', 'Unreal'],
     roles: ['Construtor', 'Fragger', 'Suporte'],
+    modes: ['Ranqueada', 'Zero Build', 'Battle Royale', 'Cash Cup', 'Criativo'],
   },
   {
     id: 'apex',
@@ -56,6 +62,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3],
     ranks: ['Bronze', 'Prata', 'Ouro', 'Platina', 'Diamante', 'Mestre', 'Predador'],
     roles: ['Assalto', 'Escaramuça', 'Reconhecimento', 'Suporte', 'Controle'],
+    modes: ['Ranqueada', 'Trios', 'Duplas', 'Mixtape'],
   },
   {
     id: 'r6',
@@ -64,6 +71,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3, 5],
     ranks: ['Cobre', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Esmeralda', 'Diamante', 'Campeão'],
     roles: ['Entry', 'Suporte', 'Flex', 'Âncora', 'Roamer'],
+    modes: ['Ranqueada', 'Partida rápida', 'Sem ranqueamento', 'Arcade'],
   },
   {
     id: 'rocket',
@@ -72,6 +80,7 @@ export const GAMES: Game[] = [
     sizes: [2, 3],
     ranks: ['Bronze', 'Prata', 'Ouro', 'Platina', 'Diamante', 'Campeão', 'Grand Champion', 'SSL'],
     roles: ['Ataque', 'Rotação', 'Goleiro'],
+    modes: ['Ranqueada 2v2', 'Ranqueada 3v3', 'Casual', 'Torneio'],
   },
   {
     id: 'warzone',
@@ -80,10 +89,45 @@ export const GAMES: Game[] = [
     sizes: [2, 3, 4],
     ranks: ['Bronze', 'Prata', 'Ouro', 'Platina', 'Diamante', 'Carmesim', 'Iridescente'],
     roles: ['Sniper', 'Rusher', 'Suporte', 'IGL'],
+    modes: ['Ressurgência', 'Battle Royale', 'Ranqueada', 'Saque'],
   },
 ]
 
 export const gameById = (id: string) => GAMES.find((g) => g.id === id)
+
+/* ---------- elos ---------- */
+
+/** Posição do elo na escada do jogo (0 = mais baixo); -1 se não reconhecer. */
+export function rankIndex(game: string, rank: string | undefined): number {
+  if (!rank) return -1
+  return gameById(game)?.ranks.indexOf(rank) ?? -1
+}
+
+/** Elo dentro da faixa [min, max] (faixa vazia aceita qualquer um). Elo desconhecido só passa sem faixa. */
+export function rankInRange(game: string, rank: string | undefined, min?: string, max?: string): boolean {
+  if (!min && !max) return true
+  const i = rankIndex(game, rank)
+  if (i < 0) return false
+  const lo = min ? rankIndex(game, min) : 0
+  const hi = max ? rankIndex(game, max) : Infinity
+  return i >= lo && i <= hi
+}
+
+/** Elo médio (arredondado pra escada do jogo) de uma lista de elos; ignora os desconhecidos. */
+export function averageRank(game: string, ranks: (string | undefined)[]): string | undefined {
+  const g = gameById(game)
+  const idx = ranks.map((r) => rankIndex(game, r)).filter((i) => i >= 0)
+  if (!g || !idx.length) return undefined
+  return g.ranks[Math.round(idx.reduce((a, b) => a + b, 0) / idx.length)]
+}
+
+/** "Ouro+", "Ouro a Diamante", "Qualquer elo". */
+export function rankRangeLabel(min?: string, max?: string) {
+  if (min && max) return min === max ? min : `${min} a ${max}`
+  if (min) return `${min}+`
+  if (max) return `até ${max}`
+  return 'Qualquer elo'
+}
 
 /* ---------- jogos digitados pelo usuário (fora do catálogo) ---------- */
 export const CUSTOM_PREFIX = 'custom:'

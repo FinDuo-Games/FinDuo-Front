@@ -69,16 +69,19 @@ export const drop = {
 
 /* ---------- troca de tela: swipe horizontal ---------- */
 
-/** Ordem das telas da esquerda pra direita; subtelas (chat, editar) ficam à direita da aba-mãe. */
-const ORDER: Record<string, number> = { descobrir: 0, matches: 1, chat: 1.5, grupo: 2, perfil: 3, editar: 3.5 }
-
-/** Direção da navegação atual: 1 = a nova tela vem da direita, -1 = vem da esquerda. */
+/** Direção da navegação atual: 1 = a nova tela vem da direita, -1 = vem da esquerda, 0 = sem deslize. */
 export const nav = { dir: 1 }
-export function setNavDirection(from: unknown, to: unknown) {
-  const a = ORDER[String(from)]
-  const b = ORDER[String(to)]
-  /* primeira carga (sem tela anterior): nada desliza */
-  nav.dir = a === undefined || b === undefined ? 0 : a === b ? 1 : Math.sign(b - a)
+
+/**
+ * Cada rota tem uma posição (`meta.order`, da esquerda pra direita) ou é uma tela "por cima" (`meta.overlay`).
+ * Ir pra direita desliza da direita; voltar, da esquerda. Telas por cima entram e saem pela direita.
+ */
+export function setNavDirection(from: { order?: number; overlay?: boolean; matched?: boolean }, to: { order?: number; overlay?: boolean }) {
+  if (from.matched === false) nav.dir = 0 /* primeira carga: nada desliza */
+  else if (to.overlay) nav.dir = 1
+  else if (from.overlay) nav.dir = -1
+  else if (from.order === undefined || to.order === undefined) nav.dir = 0
+  else nav.dir = from.order === to.order ? 1 : Math.sign(to.order - from.order)
 }
 
 const SLIDE = { duration: 0.38, ease: [0.32, 0.72, 0, 1] as const }

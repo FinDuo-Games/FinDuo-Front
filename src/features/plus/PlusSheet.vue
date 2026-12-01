@@ -1,76 +1,79 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { Check, Gamepad2, Sparkles, X } from 'lucide-vue-next'
-import { sheet } from '@/shared/lib/motion'
+import { Check, Gamepad2, Sparkles } from 'lucide-vue-next'
+import Sheet from '@/shared/components/Sheet.vue'
+import { useFinduo } from '@/stores/finduo'
+import { PLUS_FEATURES, PLUS_PRICE } from '@/domain/plans'
+import { confirmAction, toast } from '@/shared/composables/feedback'
 
-/** Oferta do FinDuo Plus. Só vitrine: pagamento ainda não existe nesta versão. */
-const props = defineProps<{ open: boolean; reason?: string }>()
+/** Oferta do FinDuo Plus. Modo demonstração: ativar só troca o plano neste aparelho, sem cobrança. */
+defineProps<{ open: boolean; reason?: string }>()
 const emit = defineEmits<{ close: [] }>()
 
-const notice = ref('')
-watch(() => props.open, (o) => { if (o) notice.value = '' })
+const app = useFinduo()
+const PERKS = PLUS_FEATURES.slice(0, 5)
 
-const PERKS = [
-  'Jogos ilimitados no perfil',
-  'Ver quem já curtiu você',
-  'Voltar quantas vezes quiser',
-  'Seu card em destaque no deck',
-]
+function activate() {
+  app.setPlan('plus')
+  toast('Plus ativado em modo demonstração. Nenhuma cobrança.')
+  emit('close')
+}
+
+async function deactivate() {
+  const yes = await confirmAction({ title: 'Voltar pro grátis?', body: 'Você perde os benefícios do Plus neste aparelho. Dá pra ativar de novo quando quiser.', confirm: 'Voltar pro grátis' })
+  if (!yes) return
+  app.setPlan('free')
+  toast('Você voltou pro plano grátis.')
+  emit('close')
+}
 </script>
 
 <template>
-  <Transition :css="false" @enter="sheet.enter" @leave="sheet.leave">
-    <div v-if="open" class="scrim" @click.self="emit('close')">
-      <div class="sheet plus" role="dialog" aria-modal="true" aria-labelledby="plus-title">
-        <span class="sheet-grip" aria-hidden="true" />
-        <button class="icon-btn close" aria-label="Fechar" @click="emit('close')"><X :size="22" aria-hidden="true" /></button>
+  <Sheet :open="open" title="FinDuo Plus" @close="emit('close')">
+    <div class="plus">
+      <span class="plus-badge" aria-hidden="true"><Gamepad2 :size="30" /></span>
+      <p v-if="reason" class="reason">{{ reason }}</p>
 
-        <div class="badge-wrap" aria-hidden="true">
-          <span class="plus-badge"><Gamepad2 :size="30" /></span>
-        </div>
-        <div class="head">
-          <h2 id="plus-title">FinDuo <span>Plus</span></h2>
-          <p v-if="reason" class="reason">{{ reason }}</p>
-        </div>
+      <ul class="perks">
+        <li v-for="p in PERKS" :key="p.id">
+          <span class="tick"><Check :size="14" :stroke-width="3" aria-hidden="true" /></span>
+          <span><strong>{{ p.title }}</strong><span class="perk-text">{{ p.text }}</span></span>
+        </li>
+      </ul>
 
-        <ul class="perks">
-          <li v-for="p in PERKS" :key="p"><span class="tick"><Check :size="14" :stroke-width="3" aria-hidden="true" /></span>{{ p }}</li>
-        </ul>
+      <p class="price"><strong>{{ PLUS_PRICE }}</strong><span class="muted">/mês</span><small class="xsmall muted">preço demonstrativo</small></p>
 
-        <div class="price">
-          <strong>R$ 14,90</strong><span class="muted">/mês</span>
-        </div>
-
-        <div class="actions">
-          <button class="btn btn--lg btn--block" @click="notice = 'O pagamento ainda não está disponível nesta versão do app. Por enquanto, siga com até 3 jogos.'">
-            <Sparkles :size="18" aria-hidden="true" /> Assinar Plus
-          </button>
+      <div class="actions">
+        <template v-if="!app.isPlus">
+          <button class="btn btn--lg btn--block" @click="activate"><Sparkles :size="18" aria-hidden="true" /> Ativar Plus (demonstração)</button>
+          <RouterLink to="/plus" class="btn btn--ghost btn--block" @click="emit('close')">Ver tudo do Plus</RouterLink>
           <button class="btn btn--ghost btn--block" @click="emit('close')">Agora não</button>
-          <p v-if="notice" class="notice" role="status">{{ notice }}</p>
-        </div>
+        </template>
+        <template v-else>
+          <p class="notice" role="status">Você já é Plus (demonstração)</p>
+          <RouterLink to="/plus" class="btn btn--ghost btn--block" @click="emit('close')">Ver tudo do Plus</RouterLink>
+          <button class="btn btn--ghost btn--block" @click="deactivate">Voltar pro grátis</button>
+        </template>
       </div>
+      <p class="xsmall muted">Nenhuma cobrança: é só pra testar os dois planos.</p>
     </div>
-  </Transition>
+  </Sheet>
 </template>
 
 <style scoped>
-.plus { position: relative; justify-items: center; text-align: center; gap: var(--space-md); }
-.close { position: absolute; top: var(--space-sm); right: var(--space-sm); }
-.badge-wrap { padding-top: var(--space-sm); }
+.plus { display: grid; justify-items: center; text-align: center; gap: var(--space-md); }
 .plus-badge {
   width: 4.5rem; height: 4.5rem; display: grid; place-items: center;
   border-radius: 22px; background: #000; color: var(--color-brand-2);
   box-shadow: 0 10px 30px color-mix(in srgb, var(--color-brand) 45%, transparent);
 }
-.head { display: grid; gap: var(--space-2xs); }
-.head h2 { font-size: var(--text-2xl); font-weight: 800; }
-.head h2 span { color: var(--color-brand-2); }
 .reason { color: var(--color-text-2); max-width: 30ch; }
 .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); justify-self: stretch; text-align: left; }
-.perks li { display: flex; align-items: center; gap: var(--space-sm); }
-.tick { flex: none; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: #ddd6fe; }
-.price { display: flex; align-items: baseline; gap: 4px; }
+.perks li { display: flex; align-items: flex-start; gap: var(--space-sm); }
+.perks strong { display: block; font-weight: 600; }
+.perk-text { display: block; font-size: var(--text-sm); color: var(--color-muted); }
+.tick { flex: none; margin-top: 2px; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--color-brand) 30%, transparent); color: #ddd6fe; }
+.price { display: flex; align-items: baseline; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .price strong { font-size: var(--text-2xl); font-weight: 800; }
+.price small { flex-basis: 100%; }
 .actions { justify-self: stretch; display: grid; gap: var(--space-xs); }
-.notice { font-size: var(--text-sm); color: var(--color-text-2); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-surface-2); }
 </style>

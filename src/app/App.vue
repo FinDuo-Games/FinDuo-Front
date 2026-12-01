@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { Flame, MessageCircle, Users, UserRound } from 'lucide-vue-next'
-import { useFinduo } from '@/stores/finduo'
+import { CalendarClock, Flame, MessageCircle, UserRound, UsersRound } from 'lucide-vue-next'
+import FeedbackHost from '@/shared/components/FeedbackHost.vue'
+import { useChat } from '@/stores/chat'
+import { usePartiesStore } from '@/stores/parties'
+import { useCommunities } from '@/stores/social'
 import { bounce, page } from '@/shared/lib/motion'
+import { startSimulator } from '@/services/local/simulator'
+import type { Section } from '@/app/router'
 
-const store = useFinduo()
+const chat = useChat()
+const parties = usePartiesStore()
+const communities = useCommunities()
 const route = useRoute()
-const fullscreen = computed(() => ['chat', 'editar', 'entrar', 'onboarding'].includes(String(route.name)))
+const fullscreen = computed(() => !route.matched.length || !!route.meta.full)
 
-const tabs = [
-  { to: '/', name: 'descobrir', label: 'Descobrir', icon: Flame },
-  { to: '/matches', name: 'matches', label: 'Matches', icon: MessageCircle },
-  { to: '/grupo', name: 'grupo', label: 'Grupo', icon: Users },
-  { to: '/perfil', name: 'perfil', label: 'Perfil', icon: UserRound },
-]
-const isCurrent = (name: string) => route.name === name || (name === 'matches' && route.name === 'chat') || (name === 'perfil' && route.name === 'editar')
+const tabs = computed<{ to: string; section: Section; label: string; icon: unknown; badge: number }[]>(() => [
+  { to: '/', section: 'descobrir', label: 'Descobrir', icon: Flame, badge: 0 },
+  { to: '/partidas', section: 'partidas', label: 'Partidas', icon: CalendarClock, badge: parties.badge },
+  { to: '/comunidades', section: 'comunidades', label: 'Comunidades', icon: UsersRound, badge: communities.invites.length },
+  { to: '/matches', section: 'matches', label: 'Matches', icon: MessageCircle, badge: chat.badge },
+  { to: '/perfil', section: 'perfil', label: 'Perfil', icon: UserRound, badge: 0 },
+])
+const isCurrent = (s: Section) => route.meta.section === s
+
+onMounted(startSimulator)
 </script>
 
 <template>
@@ -30,21 +40,20 @@ const isCurrent = (name: string) => route.name === name || (name === 'matches' &
     <nav v-if="!fullscreen" class="tabbar" aria-label="Navegação principal">
       <RouterLink
         v-for="t in tabs"
-        :key="t.name"
+        :key="t.section"
         :to="t.to"
         class="tab"
+        :aria-current="isCurrent(t.section) ? 'page' : undefined"
         @click="bounce(($event.currentTarget as HTMLElement).querySelector('.tab-icon'), 1.25)"
-        :aria-current="isCurrent(t.name) ? 'page' : undefined"
       >
         <span class="tab-icon">
-          <component :is="t.icon" :size="22" :stroke-width="isCurrent(t.name) ? 2.4 : 1.9" aria-hidden="true" />
-          <span v-if="t.name === 'matches' && store.unreadTotal > 0" class="badge">
-            {{ store.unreadTotal }}<span class="visually-hidden"> mensagens novas</span>
-          </span>
+          <component :is="t.icon" :size="22" :stroke-width="isCurrent(t.section) ? 2.4 : 1.9" aria-hidden="true" />
+          <span v-if="t.badge > 0" class="badge">{{ t.badge > 99 ? '99+' : t.badge }}<span class="visually-hidden"> novidades</span></span>
         </span>
         <span class="tab-label">{{ t.label }}</span>
       </RouterLink>
     </nav>
+    <FeedbackHost />
   </div>
 </template>
 
@@ -74,12 +83,12 @@ const isCurrent = (name: string) => route.name === name || (name === 'matches' &
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-gap));
   translate: -50% 0;
-  width: min(calc(100% - 2 * var(--space-md)), calc(var(--app-width) - 2 * var(--space-md)));
+  width: min(calc(100% - 2 * var(--space-sm)), calc(var(--app-width) - 2 * var(--space-sm)));
   height: var(--tabbar-h);
-  padding: 6px;
+  padding: 5px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
   background: #000;
   border: 0;
   border-radius: calc(var(--radius-btn) + 6px);
@@ -90,13 +99,15 @@ const isCurrent = (name: string) => route.name === name || (name === 'matches' &
   place-items: center;
   align-content: center;
   gap: 1px;
+  min-width: 0;
   border-radius: var(--radius-btn);
   color: #8a8a94;
   text-decoration: none;
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 500;
   transition: color var(--dur-micro), background-color var(--dur-short) var(--ease-out);
 }
+.tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.59rem; letter-spacing: -0.01em; }
 .tab:hover { color: #e4e4e7; }
 .tab[aria-current="page"] { color: #fff; font-weight: 700; background: color-mix(in srgb, var(--color-brand) 28%, transparent); }
 .tab[aria-current="page"] .tab-icon { color: var(--color-brand-2); }
@@ -111,5 +122,8 @@ const isCurrent = (name: string) => route.name === name || (name === 'matches' &
   background: var(--color-brand); color: #fff;
   box-shadow: 0 0 0 2px #000;
   font-size: 0.6875rem; font-weight: 700; line-height: 1;
+}
+@media (max-width: 22rem) {
+  .tab-label { font-size: 0.5625rem; }
 }
 </style>
