@@ -99,7 +99,7 @@ const load = simulatedLoad()
 
 <style scoped>
 .chip { display: inline-flex; align-items: center; gap: 6px; }
-.chip-count { min-width: 1.2rem; height: 1.2rem; padding: 0 5px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: #fff; font-size: 0.6875rem; font-weight: 700; }
+.chip-count { min-width: 1.2rem; height: 1.2rem; padding: 0 5px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: var(--color-on-brand); font-size: 0.6875rem; font-weight: 700; }
 .chip[aria-pressed='true'] .chip-count { background: var(--color-bg); color: var(--color-text); }
 .clear { justify-self: center; }
 </style>

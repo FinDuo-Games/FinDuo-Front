@@ -187,7 +187,7 @@ function submit() {
 .tile.locked { opacity: 0.45; }
 .tile-short { font-size: var(--text-xs); font-weight: 800; color: var(--color-brand-2); letter-spacing: 0.04em; }
 .tile-name { font-weight: 600; font-size: var(--text-sm); line-height: 1.25; }
-.tile-check { position: absolute; top: 8px; right: 8px; width: 1.25rem; height: 1.25rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-brand); color: #fff; }
+.tile-check { position: absolute; top: 8px; right: 8px; width: 1.25rem; height: 1.25rem; display: grid; place-items: center; border-radius: 50%; background: var(--color-brand); color: var(--color-on-brand); }
 
 .chosen { display: grid; gap: var(--space-sm); }
 .row { display: grid; gap: var(--space-sm); padding: var(--space-md); border-radius: var(--radius-lg); background: var(--color-surface); }

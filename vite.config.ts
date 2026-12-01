@@ -9,6 +9,17 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    {
+      /* serves /api/deals in `npm run dev` with the same code as the Vercel function */
+      name: 'finduo-deals-api',
+      configureServer(server) {
+        server.middlewares.use('/api/deals', async (req, res) => {
+          req.url = req.originalUrl ?? req.url
+          const mod = await server.ssrLoadModule('/api/_deals.ts')
+          await mod.handleDeals(req, res)
+        })
+      },
+    },
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icon.svg'],
@@ -17,8 +28,8 @@ export default defineConfig({
         short_name: 'FinDuo',
         description: 'Ache seu duo, trio ou squad pra jogar.',
         lang: 'pt-BR',
-        theme_color: '#09090b',
-        background_color: '#09090b',
+        theme_color: '#05060a',
+        background_color: '#05060a',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

@@ -16,5 +16,5 @@ const route = useRoute()
 
 <style scoped>
 .section-tabs { margin: 0 var(--space-md) var(--space-xs); }
-.tab-badge { display: inline-grid; place-items: center; min-width: 1.1rem; height: 1.1rem; margin-left: 5px; padding: 0 4px; border-radius: var(--radius-full); background: var(--color-brand); color: #fff; font-size: 0.625rem; font-weight: 800; vertical-align: 1px; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 1.1rem; height: 1.1rem; margin-left: 5px; padding: 0 4px; border-radius: var(--radius-full); background: var(--color-brand); color: var(--color-on-brand); font-size: 0.625rem; font-weight: 800; vertical-align: 1px; }
 </style>

@@ -126,7 +126,7 @@ onMounted(() => {
   min-width: 18px; height: 18px; padding: 0 5px;
   display: grid; place-items: center;
   border-radius: var(--radius-full);
-  background: var(--color-brand); color: #fff;
+  background: var(--color-brand); color: var(--color-on-brand);
   box-shadow: 0 0 0 2px #000;
   font-size: 0.6875rem; font-weight: 700; line-height: 1;
 }
