@@ -8,6 +8,7 @@ import { USERS } from '@/mocks/users'
 import { db } from '@/services/local/db'
 import { cancelSims, onSim, schedule } from '@/services/local/simulator'
 import { notify } from '@/services/notifications.service'
+import { isRemoteTeam, newRemoteId, remoteTeams, teamsOnline } from '@/services/remote/teams'
 import { nameOf, userOf } from '@/services/users.service'
 
 export interface TeamDraft {
@@ -95,11 +96,12 @@ export function create(d: TeamDraft, plusOk: boolean, now = Date.now()): Result<
   if (d.logoMedia && !plusOk) return fail('Logo com foto é do Plus.')
   if (db.teams.some((t) => t.tag.toUpperCase() === d.tag.toUpperCase() && t.game === d.game)) return fail('Já existe um time com essa tag nesse jogo.')
   const t: Team = {
-    id: uid('t'), name: d.name.trim(), tag: d.tag.toUpperCase(), emoji: d.emoji, color: d.color, logoMedia: d.logoMedia,
+    id: teamsOnline() ? newRemoteId() : uid('t'), name: d.name.trim(), tag: d.tag.toUpperCase(), emoji: d.emoji, color: d.color, logoMedia: d.logoMedia,
     description: d.description.trim(), game: d.game, captainId: ME, admins: [ME],
     members: [{ userId: ME, position: d.position || 'Capitão' }], requirements: d.requirements, history: [], vacancies: [], createdAt: now,
   }
   db.teams.unshift(t)
+  if (isRemoteTeam(t.id)) void remoteTeams.create(t, d.position)
   return ok(t)
 }
 
@@ -113,6 +115,7 @@ export function update(id: string, d: TeamDraft, plusOk: boolean): Result<Team> 
   Object.assign(t, { name: d.name.trim(), tag: d.tag.toUpperCase(), emoji: d.emoji, color: d.color, logoMedia: d.logoMedia, description: d.description.trim(), requirements: d.requirements })
   const mine = t.members.find((m) => m.userId === ME)
   if (mine && d.position) mine.position = d.position
+  if (isRemoteTeam(id)) void remoteTeams.update(t, mine && d.position ? d.position : undefined)
   return ok(t)
 }
 
@@ -122,6 +125,7 @@ export function dissolve(id: string): Result {
   db.teams = db.teams.filter((x) => x.id !== id)
   db.applications = db.applications.filter((a) => a.teamId !== id)
   cancelSims((j) => j.payload.teamId === id)
+  if (isRemoteTeam(id)) void remoteTeams.dissolve(id)
   return ok(undefined)
 }
 
@@ -132,8 +136,13 @@ export function postVacancy(id: string, v: { role: string; rankMin?: string; des
   if (v.description.trim().length < 10) return fail('Descreva a vaga em pelo menos 10 letras.')
   if (v.featured && !plusOk) return fail('Vaga em destaque é do Plus.')
   if (t.vacancies.filter((x) => x.open).length >= 5) return fail('Até 5 vagas abertas por time.')
-  const vac: Vacancy = { id: uid('v'), role: v.role.trim(), rankMin: v.rankMin || undefined, description: v.description.trim(), open: true, featured: v.featured, createdAt: now }
+  const remote = isRemoteTeam(id)
+  const vac: Vacancy = { id: remote ? newRemoteId() : uid('v'), role: v.role.trim(), rankMin: v.rankMin || undefined, description: v.description.trim(), open: true, featured: v.featured, createdAt: now }
   t.vacancies.unshift(vac)
+  if (remote) {
+    void remoteTeams.postVacancy(id, vac)
+    return ok(vac)
+  }
   /* candidatos de demonstração: jogam o jogo, cumprem o elo, não são do time */
   USERS.filter((u) => !isMember(t, u.id) && !db.blocked.includes(u.id) && u.games.some((g) => g.game === t.game) && !applyBlocker(t, vac, u.id, u.mic))
     .sort((a, b) => (hash(vac.id + a.id) % 101) - (hash(vac.id + b.id) % 101))
@@ -148,6 +157,7 @@ export function setVacancyOpen(id: string, vacancyId: string, open: boolean): Re
   if (!t || !v || !isTeamAdmin(t, ME)) return fail('Só capitão e admins mexem nas vagas.')
   v.open = open
   if (!open) cancelSims((j) => j.kind === 'team-incoming' && j.payload.vacancyId === vacancyId)
+  if (isRemoteTeam(id)) void remoteTeams.setVacancyOpen(id, vacancyId, open)
   return ok(undefined)
 }
 
@@ -160,8 +170,13 @@ export function apply(id: string, vacancyId: string | undefined, message: string
   if (vacancyId && (!v || !v.open)) return fail('Essa vaga fechou.')
   if (db.applications.some((a) => a.teamId === id && a.userId === ME && a.status === 'pendente')) return fail('Você já tem uma candidatura pendente nesse time.')
   if (message.length > 300) return fail('Mensagem com até 300 letras.')
-  const a: Application = { id: uid('ap'), teamId: id, vacancyId, userId: ME, message: message.trim(), status: 'pendente', createdAt: now }
+  const remote = isRemoteTeam(id)
+  const a: Application = { id: remote ? newRemoteId() : uid('ap'), teamId: id, vacancyId, userId: ME, message: message.trim(), status: 'pendente', createdAt: now }
   db.applications.unshift(a)
+  if (remote) {
+    void remoteTeams.apply(a)
+    return ok(a)
+  }
   if (t.captainId !== ME) schedule('team-answer', { applicationId: a.id, teamId: id }, 4500 + (hash(a.id) % 2000), now)
   return ok(a)
 }
@@ -171,6 +186,7 @@ export function cancelApplication(applicationId: string): Result {
   if (!a || a.userId !== ME || a.status !== 'pendente') return fail('Não há candidatura pendente.')
   a.status = 'cancelada'
   cancelSims((j) => j.kind === 'team-answer' && j.payload.applicationId === applicationId)
+  if (isRemoteTeam(a.teamId)) void remoteTeams.cancelApplication(applicationId)
   return ok(undefined)
 }
 
@@ -186,6 +202,7 @@ export function respond(applicationId: string, accept: boolean, now = Date.now()
     t.members.push({ userId: a.userId, position: v?.role ?? 'Reserva' })
     if (v) v.open = false
   }
+  if (isRemoteTeam(t.id)) void remoteTeams.respond(applicationId, accept)
   return ok(undefined)
 }
 
@@ -194,6 +211,7 @@ export function setAdmin(id: string, userId: UserId, on: boolean): Result {
   if (!t || t.captainId !== ME) return fail('Só o capitão escolhe admins.')
   if (!isMember(t, userId) || userId === ME) return fail('Escolha alguém do time.')
   t.admins = on ? [...new Set([...t.admins, userId])] : t.admins.filter((x) => x !== userId)
+  if (isRemoteTeam(id)) void remoteTeams.setAdmin(id, userId, on)
   return ok(undefined)
 }
 
@@ -203,6 +221,7 @@ export function transferCaptain(id: string, userId: UserId): Result {
   if (!isMember(t, userId) || userId === ME) return fail('Escolha alguém do time.')
   t.captainId = userId
   t.admins = [...new Set([...t.admins, userId])]
+  if (isRemoteTeam(id)) void remoteTeams.transferCaptain(id, userId)
   return ok(undefined)
 }
 
@@ -211,6 +230,7 @@ export function setPosition(id: string, userId: UserId, position: string): Resul
   const m = t?.members.find((x) => x.userId === userId)
   if (!t || !m || !isTeamAdmin(t, ME)) return fail('Só capitão e admins mudam posições.')
   m.position = position.trim() || m.position
+  if (isRemoteTeam(id)) void remoteTeams.setPosition(id, userId, m.position)
   return ok(undefined)
 }
 
@@ -221,6 +241,7 @@ export function removeMember(id: string, userId: UserId): Result {
   if (t.admins.includes(userId) && t.captainId !== ME) return fail('Só o capitão remove admins.')
   t.members = t.members.filter((m) => m.userId !== userId)
   t.admins = t.admins.filter((x) => x !== userId)
+  if (isRemoteTeam(id)) void remoteTeams.removeMember(id, userId)
   return ok(undefined)
 }
 
@@ -230,6 +251,7 @@ export function leave(id: string): Result {
   if (t.captainId === ME) return fail('Passe a braçadeira ou desfaça o time antes de sair.')
   t.members = t.members.filter((m) => m.userId !== ME)
   t.admins = t.admins.filter((x) => x !== ME)
+  if (isRemoteTeam(id)) void remoteTeams.leave(id)
   return ok(undefined)
 }
 

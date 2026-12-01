@@ -11,7 +11,8 @@ import { db, defaultProfile, freshState, type DbState } from '@/services/local/d
 import { readJson, removeKey, writeJson } from '@/services/local/storage'
 import { toast } from '@/shared/composables/feedback'
 
-export const SHARED = ['parties', 'communities', 'teams', 'applications', 'posts', 'reviews'] as const
+/** Teams and applications use the `/teams` API (`services/remote/teams.ts`), not generic docs. */
+export const SHARED = ['parties', 'communities', 'posts', 'reviews'] as const
 export type SharedKey = (typeof SHARED)[number]
 
 export const PERSONAL = [
