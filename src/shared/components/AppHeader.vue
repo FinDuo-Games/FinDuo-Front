@@ -34,6 +34,9 @@ function goBack() {
 <style scoped>
 .app-header--back { padding-left: var(--space-xs); justify-content: flex-start; }
 .titles { flex: 1; min-width: 0; }
+/* título nunca quebra no meio da palavra: corta com reticências e, em tela estreita, desce um tamanho */
+.titles h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 22.5rem) { .titles h1 { font-size: var(--text-lg); } }
 .app-header--back h1 { font-size: var(--text-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sub { color: var(--color-muted); font-size: var(--text-xs); }
 .actions { flex: none; display: flex; align-items: center; gap: var(--space-2xs); }
