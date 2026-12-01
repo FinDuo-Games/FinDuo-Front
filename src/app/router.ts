@@ -16,6 +16,8 @@ declare module 'vue-router' {
     full?: boolean
     /** Abre por cima de qualquer aba (entra pela direita, sai pela direita). */
     overlay?: boolean
+    /** Ocupa a largura toda da janela, fora da coluna do app (landing). */
+    wide?: boolean
   }
 }
 
@@ -25,6 +27,7 @@ const r = (path: string, name: string, load: () => Promise<unknown>, meta: Route
 const TAB_GROUPS = [PARTY_TABS, SOCIAL_TABS].map((g) => g.map((t) => t.name))
 
 export const routes: RouteRecordRaw[] = [
+  r('/inicio', 'landing', () => import('@/features/landing/Landing.vue'), { public: true, full: true, wide: true }),
   r('/entrar', 'entrar', () => import('@/features/auth/Entrar.vue'), { public: true, full: true }),
   r('/bem-vindo', 'onboarding', () => import('@/features/onboarding/Onboarding.vue'), { full: true }),
 
@@ -73,6 +76,8 @@ export const router = createRouter({
 /* sem conta, tudo leva pro login; logado, o login leva pro app */
 router.beforeEach((to) => {
   const store = useFinduo()
+  /* quem chega sem conta na raiz vê a landing; o app instalado (PWA) vai direto pro login */
+  if (to.name === 'descobrir' && !store.loggedIn && !window.matchMedia('(display-mode: standalone)').matches) return { name: 'landing' }
   if (!to.meta.public && !store.loggedIn) return { name: 'entrar', query: to.fullPath !== '/' ? { volta: to.fullPath } : {} }
   if (to.name === 'entrar' && store.loggedIn) return { name: store.needsOnboarding ? 'onboarding' : 'descobrir' }
   /* conta nova termina o cadastro antes de usar o app */
