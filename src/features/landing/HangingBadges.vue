@@ -181,7 +181,7 @@ onBeforeUnmount(() => { io?.disconnect(); cancelAnimationFrame(raf) })
 }
 .face--front { background: #fbfaf7; color: #121115; }
 .face-top, .face-bottom, .role, .back-head small, .back-rows, .back-code {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
   font-size: 0.62rem;
 }
 .face-top, .face-bottom { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; color: #8a857c; }

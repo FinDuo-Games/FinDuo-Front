@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
   mix-blend-mode: difference;
 }
 .cursor-label {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
   font-size: 3.4px;
   color: #fff;
   white-space: nowrap;

@@ -20,7 +20,7 @@ const BG = 0x0c0b0e
 const BRAND = new THREE.Color('#8b5cf6')
 const LILAC = new THREE.Color('#c4b5fd')
 const SERIF = '"Instrument Serif", "Times New Roman", serif'
-const MONO = '"Geist Mono Variable", ui-monospace, monospace'
+const MONO = '"JetBrains Mono Variable", ui-monospace, monospace'
 const SANS = '"Geist Variable", system-ui, sans-serif'
 
 /* ---------- texturas desenhadas em canvas ---------- */

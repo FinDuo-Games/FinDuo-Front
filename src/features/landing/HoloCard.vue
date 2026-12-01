@@ -79,7 +79,7 @@ function leave() {
 .holo--on { transition: transform 90ms linear; }
 
 .holo-head, .holo-role, .holo-stats dt {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
   font-size: 0.66rem;
   color: #6b6760;
 }

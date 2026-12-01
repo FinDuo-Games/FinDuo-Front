@@ -166,7 +166,7 @@ function cardStyle(depth: number) {
 .deck-btn--like:hover { background: #6d28d9; border-color: #6d28d9; }
 .deck-hint {
   width: min(14rem, 38vw); text-align: center;
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
   font-size: 0.7rem;
   color: #6f6d68;
 }
