@@ -8,7 +8,6 @@ import 'lenis/dist/lenis.css'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/geist/wght.css'
-import '@fontsource-variable/geist-mono/wght.css'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { createHero3D, type Hero3D } from './hero3d'
 import { createShaderBg } from './shaderbg'
@@ -531,7 +530,7 @@ const year = new Date().getFullYear()
   --paper-ink: #121115;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --edge: clamp(1.25rem, 4vw, 3.5rem);
 
   position: relative;

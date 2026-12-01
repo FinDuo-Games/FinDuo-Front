@@ -3,6 +3,8 @@ import { createPinia } from 'pinia'
 import App from '@/app/App.vue'
 import { router } from '@/app/router'
 import { setupPwa } from '@/app/pwa'
+import '@fontsource-variable/jetbrains-mono/wght.css'
+import '@fontsource-variable/jetbrains-mono/wght-italic.css'
 import '@/shared/styles/app.css'
 
 /* imagens aparecem com fade quando carregam (ou falham, pra quem trata o erro mostrar o fallback) */
