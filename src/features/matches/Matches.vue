@@ -125,10 +125,11 @@ watch(() => load.loading, (l) => { if (!l) void nextTick(() => main.value && cas
 .bubble-link { display: grid; justify-items: center; gap: var(--space-xs); width: 4.5rem; text-decoration: none; color: var(--color-text); }
 .bubble-name { font-size: var(--text-xs); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .answers { flex: none; display: flex; gap: var(--space-xs); }
-.answer { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: var(--color-surface-2); transition: background-color var(--dur-micro); }
-.answer:hover { background: var(--color-surface-3); }
+.answer { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: transparent; transition: background-color var(--dur-micro); }
+/* sem fundo parado; só um toque de fundo no hover/toque, pra mostrar que é botão */
+.answer:hover, .answer:active { background: var(--color-surface-2); }
 .answer--pass { color: var(--color-pass); }
-.answer--like { color: var(--color-brand-2); background: #000; box-shadow: 0 6px 16px rgb(0 0 0 / 0.5); }
+.answer--like { color: var(--color-brand-2); }
 .row-top { display: flex; justify-content: space-between; gap: var(--space-sm); }
 .row-time { flex: none; color: var(--color-muted); font-size: var(--text-xs); }
 .row-last { color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
