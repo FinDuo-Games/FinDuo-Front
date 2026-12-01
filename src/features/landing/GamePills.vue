@@ -164,21 +164,12 @@ onBeforeUnmount(() => {
   object-fit: cover;
   pointer-events: none;
 }
-/* jogos em papel; funções e modos alternam entre contorno, lilás, tinta e roxo fundo */
-.pill--white { background: #efece5; color: #121115; }
-.pill--yellow {
-  background: transparent; color: #fff;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
-  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic; font-weight: 400;
-  font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -0.01em;
-}
-.pill--green { background: #ddd6fe; color: #2e1065; }
-.pill--pink { background: #121115; color: #efece5; }
-.pill--black {
-  background: #3b1a7a; color: #fff;
-  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic; font-weight: 400;
-  font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -0.01em;
-}
+/* jogos em pílula clara; funções e modos alternam entre verde, contorno, escuro e amarelo */
+.pill--white { background: #f2f5f8; color: #05060a; font-weight: 700; }
+.pill--yellow { background: #ffd23f; color: #05060a; font-weight: 800; }
+.pill--green { background: #39ff88; color: #05060a; font-weight: 800; }
+.pill--pink { background: transparent; color: #f2f5f8; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); }
+.pill--black { background: #1e2633; color: #7dffb0; font-weight: 700; }
 
 @media (pointer: coarse) {
   .pill { cursor: default; }

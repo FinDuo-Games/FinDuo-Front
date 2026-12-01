@@ -2,7 +2,7 @@
 import { reactive } from 'vue'
 import type { LandingPlayer } from './data'
 
-/** Card de jogador estilo figurinha impressa: inclina com o mouse e tem um brilho perolado discreto. */
+/** Card de jogador no visual do app: inclina com o mouse e tem um brilho discreto. */
 const props = defineProps<{ player: LandingPlayer; tilt?: boolean }>()
 
 const t = reactive({ rx: 0, ry: 0, mx: 50, my: 50, on: false })
@@ -56,8 +56,8 @@ function leave() {
 <style scoped>
 .holo-wrap { perspective: 1000px; }
 .holo {
-  --paper: #efece5;
-  --ink: #121115;
+  --paper: #0e121a;
+  --ink: #f2f5f8;
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 7;
@@ -65,11 +65,11 @@ function leave() {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  border-radius: 6px;
+  border-radius: 20px;
   background: var(--paper);
   color: var(--ink);
   font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(0 0 0 / 0.08);
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.08);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transform-style: preserve-3d;
   transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -79,51 +79,49 @@ function leave() {
 .holo--on { transition: transform 90ms linear; }
 
 .holo-head, .holo-role, .holo-stats dt {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.66rem;
-  color: #6b6760;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7d8796;
 }
 .holo-head { display: flex; justify-content: space-between; }
-.holo-head span:last-child { color: #7c3aed; }
+.holo-head span:last-child { padding: 1px 8px; border-radius: 999px; background: #39ff88; color: #05060a; font-weight: 800; }
 
 .holo-art {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: 3px;
+  border-radius: 14px;
   overflow: hidden;
-  background: #b9a3f5;
+  background: #141a24;
 }
 .holo-art img {
   width: 100%; height: 100%;
   object-fit: cover;
-  mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.1) brightness(1.05);
+  object-position: center 25%;
 }
 
 .holo-info { display: grid; gap: 0.1rem; }
 .holo-name {
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
-  font-weight: 400;
-  font-size: clamp(1.9rem, 2.8vw, 2.3rem);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 .holo-stats {
   margin: 0;
   display: grid; grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgb(18 17 21 / 0.15);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
   padding-top: 0.55rem;
 }
 .holo-stats div { display: grid; gap: 0.1rem; }
-.holo-stats div + div { padding-left: 0.6rem; border-left: 1px solid rgb(18 17 21 / 0.12); }
+.holo-stats div + div { padding-left: 0.6rem; border-left: 1px solid rgb(255 255 255 / 0.08); }
 .holo-stats dt { order: 2; }
-.holo-stats dd { margin: 0; font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.holo-stats dd { margin: 0; font-size: 1.05rem; font-weight: 800; color: #39ff88; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
 /* brilho perolado: aparece de leve só quando o card inclina */
 .holo-sheen, .holo-glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
 .holo-sheen {
-  background: linear-gradient(115deg, transparent 20%, #d8c8ff 38%, #c7f0ff 50%, #ffe3f1 62%, transparent 80%);
+  background: linear-gradient(115deg, transparent 20%, #39ff88 38%, #c7f0ff 50%, #7dffb0 62%, transparent 80%);
   background-size: 250% 250%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: soft-light;

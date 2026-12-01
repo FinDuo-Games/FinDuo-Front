@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { gsap } from 'gsap'
-import { Heart, X } from 'lucide-vue-next'
+import { Gamepad2, X } from 'lucide-vue-next'
 import HoloCard from './HoloCard.vue'
 import { PLAYERS } from './data'
 
@@ -121,7 +121,7 @@ function cardStyle(depth: number) {
         <template v-else-if="last === 'pass'">Passou. Próximo card.</template>
         <template v-else>Arrasta pro lado ou usa os botões</template>
       </p>
-      <button type="button" class="deck-btn deck-btn--like" aria-label="Curtir" @click="fling('like')"><Heart :size="20" :stroke-width="1.6" /></button>
+      <button type="button" class="deck-btn deck-btn--like" aria-label="Curtir" @click="fling('like')"><Gamepad2 :size="22" :stroke-width="2" /></button>
     </div>
   </div>
 </template>
@@ -140,14 +140,15 @@ function cardStyle(depth: number) {
   position: absolute; top: 14%;
   padding: 0.1rem 0.9rem 0.25rem;
   border-radius: 999px;
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 2.2rem;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
   line-height: 1;
   pointer-events: none;
 }
-.stamp--like { left: 8%; background: #7c3aed; color: #fff; rotate: -10deg; }
-.stamp--pass { right: 8%; background: #121115; color: #efece5; rotate: 10deg; }
+.stamp--like { left: 8%; background: #39ff88; color: #05060a; rotate: -10deg; }
+.stamp--pass { right: 8%; background: #ff3d6e; color: #fff; rotate: 10deg; }
 
 .deck-actions { display: flex; align-items: center; gap: 1.2rem; }
 .deck-btn {
@@ -162,12 +163,11 @@ function cardStyle(depth: number) {
 }
 .deck-btn:hover { border-color: rgb(236 235 230 / 0.5); }
 .deck-btn:active { transform: scale(0.94); }
-.deck-btn--like { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-.deck-btn--like:hover { background: #6d28d9; border-color: #6d28d9; }
+.deck-btn--like { background: #39ff88; border-color: #39ff88; color: #05060a; }
+.deck-btn--like:hover { background: #7dffb0; border-color: #7dffb0; }
 .deck-hint {
   width: min(14rem, 38vw); text-align: center;
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.7rem;
-  color: #6f6d68;
+  font-size: 0.82rem;
+  color: #7d8796;
 }
 </style>
