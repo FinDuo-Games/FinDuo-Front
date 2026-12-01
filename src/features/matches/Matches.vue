@@ -26,8 +26,10 @@ const rows = computed(() =>
     })
     .filter((r): r is NonNullable<typeof r> => r !== null),
 )
+/* match em que você ainda não escreveu: fica nas bolinhas do topo (como antes) */
 const fresh = computed(() => rows.value.filter((r) => !r.talked))
-const talking = computed(() => rows.value.filter((r) => r.talked && r.c.messages.length))
+/* toda conversa com mensagem (sua ou da outra pessoa, match ou direta), a mais recente primeiro */
+const talking = computed(() => rows.value.filter((r) => r.last).sort((a, b) => b.last!.at - a.last!.at))
 
 /* quem curtiu você: aberto pra todo mundo, sem plano */
 function answer(card: Card, d: 'like' | 'pass', e: Event) {
