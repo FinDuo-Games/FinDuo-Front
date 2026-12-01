@@ -28,6 +28,7 @@ const TAB_GROUPS = [PARTY_TABS, SOCIAL_TABS].map((g) => g.map((t) => t.name))
 
 export const routes: RouteRecordRaw[] = [
   r('/inicio', 'landing', () => import('@/features/landing/Landing.vue'), { public: true, full: true, wide: true }),
+  r('/hub', 'hub', () => import('@/features/hub/Hub.vue'), { public: true, full: true, wide: true }),
   r('/entrar', 'entrar', () => import('@/features/auth/Entrar.vue'), { public: true, full: true }),
   r('/bem-vindo', 'onboarding', () => import('@/features/onboarding/Onboarding.vue'), { full: true }),
 
