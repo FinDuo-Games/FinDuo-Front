@@ -1,0 +1,12 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "arcade",
+  "axes": "ember/grille",
+  "signature": "card do deck com as vagas do grupo como slots",
+  "prompt": "Finduo: app mobile PWA tipo Tinder para duo, trio e squad em games",
+  "date": "2026-11-30",
+  "mode": "build"
+ }
+]

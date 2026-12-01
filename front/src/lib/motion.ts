@@ -1,0 +1,120 @@
+import { animate, stagger } from 'motion'
+
+/** Respeita "reduzir movimento" do sistema: as animações viram cortes secos. */
+export const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export const SPRING = { type: 'spring', stiffness: 420, damping: 32 } as const
+export const SPRING_SOFT = { type: 'spring', stiffness: 260, damping: 26 } as const
+
+const t = <O extends object>(o: O) => (reduceMotion() ? { duration: 0 } : o)
+
+/** Vibração curta no celular; ignora em aparelhos sem suporte. */
+export function haptic(pattern: number | number[] = 12) {
+  try { navigator.vibrate?.(pattern) } catch { /* sem vibração */ }
+}
+
+/** Pulo de mola num botão ou ícone ao tocar. */
+export function bounce(el: Element | null | undefined, peak = 1.18) {
+  if (!el || reduceMotion()) return
+  animate(el, { scale: [1, 0.86, peak, 1] }, { duration: 0.42, ease: 'easeOut' })
+}
+
+/* ---------- ganchos pra <Transition :css="false"> ---------- */
+
+/** Folha de baixo: o fundo escurece e a folha sobe com mola. */
+export const sheet = {
+  enter(el: Element, done: () => void) {
+    const panel = el.querySelector('.sheet')
+    animate(el, { opacity: [0, 1] }, t({ duration: 0.2 }))
+    if (panel) animate(panel, { y: ['100%', '0%'] }, t(SPRING)).finished.then(done)
+    else done()
+  },
+  leave(el: Element, done: () => void) {
+    const panel = el.querySelector('.sheet')
+    animate(el, { opacity: 0 }, t({ duration: 0.2, delay: 0.05 }))
+    if (panel) animate(panel, { y: '100%' }, t({ duration: 0.22, ease: 'easeIn' as const })).finished.then(done)
+    else done()
+  },
+}
+
+/** Só o fundo aparece/some. */
+export const fade = {
+  enter(el: Element, done: () => void) {
+    animate(el, { opacity: [0, 1] }, t({ duration: 0.2 })).finished.then(done)
+  },
+  leave(el: Element, done: () => void) {
+    animate(el, { opacity: 0 }, t({ duration: 0.18 })).finished.then(done)
+  },
+}
+
+/** Diálogo central: entra com escala e mola. */
+export const pop = {
+  enter(el: Element, done: () => void) {
+    animate(el, { opacity: [0, 1], scale: [0.92, 1] }, t(SPRING)).finished.then(done)
+  },
+  leave(el: Element, done: () => void) {
+    animate(el, { opacity: 0, scale: 0.96 }, t({ duration: 0.16 })).finished.then(done)
+  },
+}
+
+/** Painel que desce do topo (menus). */
+export const drop = {
+  enter(el: Element, done: () => void) {
+    animate(el, { opacity: [0, 1], y: [-10, 0] }, t(SPRING)).finished.then(done)
+  },
+  leave(el: Element, done: () => void) {
+    animate(el, { opacity: 0, y: -8 }, t({ duration: 0.14 })).finished.then(done)
+  },
+}
+
+/* ---------- troca de tela: swipe horizontal ---------- */
+
+/** Ordem das telas da esquerda pra direita; subtelas (chat, editar) ficam à direita da aba-mãe. */
+const ORDER: Record<string, number> = { descobrir: 0, matches: 1, chat: 1.5, grupo: 2, perfil: 3, editar: 3.5 }
+
+/** Direção da navegação atual: 1 = a nova tela vem da direita, -1 = vem da esquerda. */
+export const nav = { dir: 1 }
+export function setNavDirection(from: unknown, to: unknown) {
+  const a = ORDER[String(from)]
+  const b = ORDER[String(to)]
+  /* primeira carga (sem tela anterior): nada desliza */
+  nav.dir = a === undefined || b === undefined ? 0 : a === b ? 1 : Math.sign(b - a)
+}
+
+const SLIDE = { duration: 0.38, ease: [0.32, 0.72, 0, 1] as const }
+
+/** A tela nova entra deslizando de um lado enquanto a antiga sai pelo outro, as duas juntas. */
+export const page = {
+  enter(el: Element, done: () => void) {
+    const node = el as HTMLElement
+    let ended = false
+    const finish = () => {
+      if (ended) return
+      ended = true
+      /* sem transform sobrando: senão os overlays position:fixed da tela ficam presos nela */
+      node.style.transform = ''
+      done()
+    }
+    const a = animate(el, { x: [`${nav.dir * 100}%`, '0%'] }, t(SLIDE))
+    a.finished.then(finish)
+    /* se a aba estiver em segundo plano a animação pausa; a tela não pode ficar fora do lugar */
+    window.setTimeout(() => { if (!ended) { a.stop(); finish() } }, 800)
+  },
+  leave(el: Element, done: () => void) {
+    const node = el as HTMLElement
+    /* a tela que sai fica por cima do lugar dela, fora do fluxo, enquanto a nova entra */
+    Object.assign(node.style, { position: 'absolute', top: '0', left: '0', width: '100%', pointerEvents: 'none' })
+    let ended = false
+    const finish = () => { if (!ended) { ended = true; done() } }
+    animate(el, { x: ['0%', `${nav.dir * -100}%`] }, t(SLIDE)).finished.then(finish)
+    window.setTimeout(finish, 800)
+  },
+}
+
+/** Itens de lista entram em cascata. */
+export function cascade(els: Element[] | NodeListOf<Element>) {
+  if (!els.length || reduceMotion()) return
+  animate(els as Element[], { opacity: [0, 1], y: [14, 0] }, { ...SPRING_SOFT, delay: stagger(0.045) })
+}
+
+export { animate, stagger }
