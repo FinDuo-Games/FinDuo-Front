@@ -7,6 +7,7 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import Toggle from '@/shared/components/Toggle.vue'
 import { useSafety } from '@/stores/safety'
 import { authService } from '@/services/auth.service'
+import { hasApi } from '@/services/http'
 import { nameOf, photoOf } from '@/services/users.service'
 import { AUDIENCE_LABEL } from '@/domain/privacy'
 import { timeAgo } from '@/domain/time'
@@ -64,7 +65,9 @@ async function wipe() {
 }
 
 async function deleteAccount() {
-  const yes = await confirmAction({ title: 'Excluir conta de demonstração?', body: 'Isso apaga a conta e tudo que está neste aparelho. Não existe cópia em servidor, então não há como recuperar.', confirm: 'Excluir conta', danger: true })
+  const yes = await confirmAction(hasApi
+    ? { title: 'Excluir sua conta?', body: 'Isso apaga a conta no servidor (perfil, matches, mensagens) e tudo que está neste aparelho. Não dá pra recuperar.', confirm: 'Excluir conta', danger: true }
+    : { title: 'Excluir conta de demonstração?', body: 'Isso apaga a conta e tudo que está neste aparelho. Não existe cópia em servidor, então não há como recuperar.', confirm: 'Excluir conta', danger: true })
   if (!yes) return
   await authService.deleteAccount()
   router.replace('/entrar')
@@ -122,7 +125,7 @@ async function deleteAccount() {
         <li v-for="r in safety.reports" :key="r.id" class="item">
           <div class="item-main">
             <p class="item-title">{{ TARGET_LABEL[r.target] }} · {{ r.reason }}</p>
-            <p class="item-meta">{{ timeAgo(r.at) }} · Enviada · análise futura</p>
+            <p class="item-meta">{{ timeAgo(r.at) }} · Enviada · {{ hasApi ? 'em análise pela moderação' : 'análise futura' }}</p>
           </div>
         </li>
       </ul>
@@ -135,11 +138,12 @@ async function deleteAccount() {
         <button class="btn btn--ghost btn--block" @click="download">Baixar meus dados (JSON)</button>
         <button class="btn btn--ghost btn--block" @click="restore">Restaurar dados de demonstração</button>
         <button class="btn btn--danger btn--block" @click="wipe">Apagar tudo deste aparelho</button>
-        <button class="btn btn--danger btn--block" @click="deleteAccount">Excluir conta de demonstração</button>
+        <button class="btn btn--danger btn--block" @click="deleteAccount">{{ hasApi ? 'Excluir minha conta' : 'Excluir conta de demonstração' }}</button>
       </div>
     </section>
 
-    <p class="notice">Essas regras valem neste aparelho. A proteção de verdade (bloquear no servidor, moderar denúncias) depende do back, que chega numa próxima etapa.</p>
+    <p v-if="hasApi" class="notice">Bloqueios e denúncias vão pro servidor. Quem você bloqueia some do seu deck e o match entre vocês acaba.</p>
+    <p v-else class="notice">Essas regras valem neste aparelho. A proteção de verdade (bloquear no servidor, moderar denúncias) depende do back, que chega numa próxima etapa.</p>
   </main>
 </template>
 

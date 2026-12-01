@@ -1,6 +1,6 @@
 /**
- * Privacidade e moderação no front: bloquear, denunciar, quem pode chegar até você e dados locais.
- * A segurança de verdade (impedir no servidor) depende do back. Aqui as regras moldam a experiência.
+ * Privacidade e moderação: bloquear, denunciar, quem pode chegar até você e dados locais.
+ * Com back configurado, bloqueios e denúncias também vão pro servidor, que aplica as regras.
  */
 import { uid } from '@/domain/hash'
 import { fail, ok, type PrivacySettings, type Report, type ReportTarget, type Result, type UserId } from '@/domain/types'
@@ -9,6 +9,8 @@ import { db, resetDemo, saveNow, wipeAll } from '@/services/local/db'
 import { clearMedia } from '@/services/local/media'
 import { cancelSims } from '@/services/local/simulator'
 import { userOf } from '@/services/users.service'
+import { hasApi } from '@/services/http'
+import { blockRemote, reportRemote, unblockRemote } from '@/services/remote/moderation'
 
 export function update(patch: Partial<PrivacySettings>) {
   Object.assign(db.privacy, patch)
@@ -20,19 +22,27 @@ export function block(userId: UserId): Result {
   if (!db.blocked.includes(userId)) db.blocked.push(userId)
   db.favorites = db.favorites.filter((x) => x !== userId)
   cancelSims((j) => j.payload.userId === userId)
+  void blockRemote(userId)
   return ok(undefined)
 }
 
 export function unblock(userId: UserId) {
   db.blocked = db.blocked.filter((x) => x !== userId)
+  void unblockRemote(userId)
 }
 
 export function report(target: ReportTarget, targetId: string, reason: string, details: string, context?: string, now = Date.now()): Result<Report> {
   if (!reason) return fail('Escolha um motivo.')
   if (details.length > 500) return fail('Detalhes com até 500 caracteres.')
-  if (db.reports.some((r) => r.target === target && r.targetId === targetId)) return fail('Você já denunciou isso. A gente avisa quando a moderação existir.')
+  if (db.reports.some((r) => r.target === target && r.targetId === targetId)) {
+    return fail(hasApi ? 'Você já denunciou isso. A moderação vai analisar.' : 'Você já denunciou isso. A gente avisa quando a moderação existir.')
+  }
   const r: Report = { id: uid('rep'), target, targetId, context, reason, details: details.trim(), at: now, status: 'enviada' }
   db.reports.unshift(r)
+  void reportRemote(target, targetId, reason, r.details, context).catch(() => {
+    /* offline or server error: keep it local; the user can report again later */
+    db.reports = db.reports.filter((x) => x.id !== r.id)
+  })
   return ok(r)
 }
 

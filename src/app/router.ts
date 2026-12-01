@@ -59,6 +59,7 @@ export const routes: RouteRecordRaw[] = [
   r('/perfil/editar', 'editar', () => import('@/features/profile/EditarPerfil.vue'), { section: 'perfil', order: 4.5, full: true }),
   r('/perfil/integracoes', 'integracoes', () => import('@/features/profile/Integracoes.vue'), { section: 'perfil', order: 4.5 }),
   r('/perfil/privacidade', 'privacidade', () => import('@/features/profile/Privacidade.vue'), { section: 'perfil', order: 4.5 }),
+  r('/moderacao', 'moderacao', () => import('@/features/moderation/Moderacao.vue'), { section: 'perfil', order: 4.6 }),
 
   r('/jogador/:id', 'jogador', () => import('@/features/profile/Jogador.vue'), { overlay: true }, true),
   r('/notificacoes', 'notificacoes', () => import('@/features/notifications/Notificacoes.vue'), { overlay: true }),

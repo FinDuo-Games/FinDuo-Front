@@ -247,6 +247,10 @@ onSocket((s) => {
     for (const c of db.conversations) if (c.remoteMatchId) s.emit('room:join', { matchId: c.remoteMatchId })
   })
   s.on('match:new', (m: RemoteMatch) => void openRemoteMatch(m))
+  s.on('message:removed', ({ id, matchId }: { id: string; matchId: string }) => {
+    const conv = db.conversations.find((c) => c.remoteMatchId === matchId)
+    if (conv) conv.messages = conv.messages.filter((m) => m.id !== id)
+  })
   s.on('match:removed', ({ matchId }: { matchId: string }) => {
     db.conversations = db.conversations.filter((c) => c.remoteMatchId !== matchId)
   })

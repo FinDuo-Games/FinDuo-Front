@@ -17,6 +17,7 @@ function authMessage(e: unknown): string {
   if (e instanceof HttpError) {
     if (e.status === 409) return 'Esse e-mail ou nick já está em uso.'
     if (e.status === 401) return 'E-mail ou senha errados.'
+    if (e.status === 403) return 'Sua conta está suspensa pela moderação.'
     if (e.status === 400) return 'Confira os dados: senha com 8+ caracteres e nick só com letras, números e _.'
   }
   return 'Não deu pra falar com o servidor. Tente de novo.'
