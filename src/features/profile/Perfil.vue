@@ -167,14 +167,14 @@ const load = simulatedLoad()
       <h3 id="style-title" class="section-title">Estilo, objetivos e gostos</h3>
       <ul class="tags">
         <li class="tag tag--brand">{{ p.vibe }}</li>
-        <li v-for="s in p.styles.filter((x) => x !== p.vibe)" :key="s" class="tag">{{ s }}</li>
+        <li v-for="s in p.styles.filter((x) => x !== p.vibe)" :key="s" class="tag tag--brand">{{ s }}</li>
         <li v-for="g in p.goals" :key="g" class="tag tag--goal">{{ g }}</li>
       </ul>
       <ul v-if="p.interests.length" class="tags">
-        <li v-for="i in p.interests" :key="i" class="tag">{{ i }}</li>
+        <li v-for="i in p.interests" :key="i" class="tag tag--brand">{{ i }}</li>
       </ul>
       <ul class="tags">
-        <li v-for="s in p.schedule" :key="s" class="tag"><Clock :size="13" aria-hidden="true" /> {{ s }}</li>
+        <li v-for="s in p.schedule" :key="s" class="tag tag--brand"><Clock :size="13" aria-hidden="true" /> {{ s }}</li>
       </ul>
       <ul v-if="ids.length" class="tags">
         <li v-for="[k, v] in ids" :key="k" class="tag"><Gamepad2 :size="12" aria-hidden="true" /> {{ ID_LABEL[k] }}: {{ v }}</li>

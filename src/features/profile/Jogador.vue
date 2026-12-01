@@ -142,7 +142,7 @@ const load = simulatedLoad()
         <h3 id="style-title" class="section-title">Estilo e objetivos</h3>
         <ul class="tags">
           <li class="tag tag--brand">{{ u.vibe }}</li>
-          <li v-for="s in u.styles.filter((x) => x !== u?.vibe)" :key="s" class="tag">{{ s }}</li>
+          <li v-for="s in u.styles.filter((x) => x !== u?.vibe)" :key="s" class="tag tag--brand">{{ s }}</li>
           <li v-for="g in u.goals" :key="g" class="tag tag--goal">{{ g }}</li>
         </ul>
         <ul v-if="ids.length" class="tags">
