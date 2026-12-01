@@ -199,7 +199,7 @@ const host = (url?: string) => {
       <li class="intro">
         <Avatar :name="peer.name" :photo="peer.photo" :size="72" />
         <span>{{ conv.kind === 'match' ? 'Vocês deram match. Combinem horário e jogo.' : `Conversa direta com ${peer.name}.` }}</span>
-        <span v-if="chat.simulations" class="demo-tag">respostas deste jogador são simuladas</span>
+        <span v-if="chat.simulations && !conv.remoteMatchId" class="demo-tag">respostas deste jogador são simuladas</span>
       </li>
       <TransitionGroup :css="false" @enter="msgEnter">
         <li v-for="m in conv.messages" :key="m.id" class="msg" :class="m.from === ME ? 'msg--me' : 'msg--them'">

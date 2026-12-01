@@ -9,6 +9,7 @@ import { cancelSims } from '@/services/local/simulator'
 import { privacyService } from '@/services/privacy.service'
 import { hasApi, HttpError } from '@/services/http'
 import { flush, remoteSignIn, remoteSignOut, startSync } from '@/services/remote/sync'
+import { deleteRemoteAccount } from '@/services/remote/players'
 
 export class AuthError extends Error {}
 
@@ -68,6 +69,12 @@ export const authService = {
   setPlan(plan: Plan) {
     if (db.account) db.account.plan = plan
   },
-  /** Exclui a conta de demonstração: apaga tudo deste aparelho. */
-  deleteAccount: () => privacyService.wipe(),
+  /** Exclui a conta: no servidor (quando existe) e tudo deste aparelho. */
+  async deleteAccount() {
+    if (hasApi) {
+      await deleteRemoteAccount()
+      remoteSignOut()
+    }
+    await privacyService.wipe()
+  },
 } satisfies AuthService

@@ -7,11 +7,25 @@ import { CARDS } from '@/mocks/cards'
 import { CARD_OF_USER, USERS, USER_BY_ID } from '@/mocks/users'
 import { db } from '@/services/local/db'
 import { ensureUser, isRemoteId, remoteUsers } from '@/services/remote/sync'
+import { remote } from '@/services/remote/players'
 
 const PRESENCE_ORDER: Presence[] = ['procurando', 'online', 'em-partida', 'ausente', 'indisponivel']
 
-export const userOf = (id: UserId): DemoUser | undefined => USER_BY_ID.get(id)
-export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id)
+export const userOf = (id: UserId): DemoUser | undefined => USER_BY_ID.get(id) ?? remote.users[id]
+export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id === id) ?? remote.cards.find((c) => c.id === id) ?? remoteCardOf(id)
+
+/** Card for a real player that already left the deck (matched or decided). */
+function remoteCardOf(id: string): Card | undefined {
+  const u = remote.users[id]
+  if (!u) return undefined
+  const g = u.games[0]
+  return {
+    id, kind: 'player', name: u.tag, game: g?.game ?? 'valorant', size: 2,
+    members: [{ id, tag: u.tag, rank: g?.rank ?? '', role: g?.role ?? '', photo: u.photo }],
+    rank: g?.rank ?? '', roles: g?.role ? [g.role] : [], wants: [], vibe: u.vibe, platform: u.platform,
+    mic: u.mic, region: u.region, schedule: [], bio: u.bio, likesYou: false, plus: u.plus,
+  }
+}
 
 export function nameOf(id: UserId): string {
   if (id === ME) return db.me.tag || 'Você'

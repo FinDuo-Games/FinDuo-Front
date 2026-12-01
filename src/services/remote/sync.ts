@@ -6,8 +6,8 @@
 import { reactive, watch, type WatchStopHandle } from 'vue'
 import { io, type Socket } from 'socket.io-client'
 import { ME, type UserId } from '@/domain/types'
-import { API_URL, hasApi, http, setAuthToken } from '@/services/http'
-import { db, type DbState } from '@/services/local/db'
+import { API_URL, hasApi, http, HttpError, setAuthToken } from '@/services/http'
+import { db, defaultProfile, freshState, type DbState } from '@/services/local/db'
 import { readJson, removeKey, writeJson } from '@/services/local/storage'
 
 export const SHARED = ['parties', 'communities', 'teams', 'applications', 'posts', 'reviews'] as const
@@ -53,6 +53,19 @@ let stopWatch: WatchStopHandle | null = null
 let pushTimer: ReturnType<typeof setTimeout> | undefined
 let socket: Socket | null = null
 const pendingUsers = new Set<string>()
+const socketHooks: ((s: Socket) => void)[] = []
+const syncedHooks: (() => Promise<void> | void)[] = []
+
+/** Registers socket listeners; runs for every new connection. */
+export function onSocket(fn: (s: Socket) => void) {
+  socketHooks.push(fn)
+  if (socket) fn(socket)
+}
+
+/** Runs after every successful pull. */
+export function onSynced(fn: () => Promise<void> | void) {
+  syncedHooks.push(fn)
+}
 
 /* ---------- token ---------- */
 
@@ -127,7 +140,12 @@ export async function resumeSession(): Promise<boolean> {
   try {
     await startSync()
     return true
-  } catch {
+  } catch (e) {
+    /* expired token or deleted account: back to the sign-in screen */
+    if (e instanceof HttpError && e.status === 401) {
+      remoteSignOut()
+      db.account = null
+    }
     return false
   }
 }
@@ -148,6 +166,7 @@ export async function startSync() {
     await pull()
     startWatch()
     connectSocket()
+    await Promise.all(syncedHooks.map((fn) => fn()))
     session.lastError = ''
   } catch (e) {
     session.lastError = e instanceof Error ? e.message : String(e)
@@ -162,6 +181,7 @@ async function pull() {
   if (state.data) {
     const local = toLocal(state.data) as Partial<DbState>
     for (const k of PERSONAL) if (k in local) (db as unknown as Record<string, unknown>)[k] = local[k]
+    normalizePersonal()
   }
   const lists = await Promise.all(SHARED.map((c) => http<RemoteDoc[]>(`/sync/docs?collection=${c}`)))
   snapshot.clear()
@@ -177,6 +197,28 @@ async function pull() {
   })
   personalHash = hash(personalOf())
   if (!state.data) await pushPersonal(true)
+}
+
+/** Server state may come from an older client: fill missing fields with defaults. */
+function normalizePersonal() {
+  const fresh = freshState()
+  const base = defaultProfile()
+  db.me = { ...base, ...db.me }
+  if (!db.me.availability?.week) db.me.availability = base.availability
+  db.me.availability.exceptions ??= []
+  for (const k of ['games', 'photos', 'interests', 'styles', 'goals', 'schedule'] as const) {
+    if (!Array.isArray(db.me[k])) (db.me as unknown as Record<string, unknown>)[k] = base[k]
+  }
+  db.privacy = { ...fresh.privacy, ...db.privacy }
+  db.notificationPrefs = { ...fresh.notificationPrefs, ...db.notificationPrefs }
+  db.integrations = { ...fresh.integrations, ...db.integrations }
+  db.presence = { ...fresh.presence, ...db.presence }
+  for (const k of ['decisions', 'history', 'conversations', 'favorites', 'notifications', 'blocked', 'reports'] as const) {
+    const empty = fresh[k]
+    if (Array.isArray(empty) ? !Array.isArray(db[k]) : typeof db[k] !== 'object' || db[k] === null) {
+      ;(db as unknown as Record<string, unknown>)[k] = empty
+    }
+  }
 }
 
 /* ---------- push ---------- */
@@ -246,6 +288,7 @@ function connectSocket() {
   socket.on('connect', () => (session.online = true))
   socket.on('disconnect', () => (session.online = false))
   socket.on('doc:changed', (d: RemoteDoc) => applyRemote(d))
+  for (const fn of socketHooks) fn(socket)
 }
 
 export function applyRemote(d: RemoteDoc) {
