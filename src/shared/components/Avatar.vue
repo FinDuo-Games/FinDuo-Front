@@ -18,7 +18,7 @@ const hue = computed(() => [...props.name].reduce((n, ch) => n + ch.charCodeAt(0
     :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.38}px`, '--h': hue }"
     aria-hidden="true"
   >
-    <img v-if="photo && !failed" :src="photo" alt="" loading="lazy" draggable="false" @error="failed = true" />
+    <img v-if="photo && !failed" :src="photo" alt="" loading="lazy" decoding="async" draggable="false" @error="failed = true" />
     <template v-else>{{ initials }}</template>
   </span>
 </template>

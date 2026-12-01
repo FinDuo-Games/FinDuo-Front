@@ -80,7 +80,7 @@ async function submit() {
     <div class="backdrop" aria-hidden="true">
       <div class="mosaic">
         <div v-for="(col, i) in columns" :key="i" class="mosaic-col" :class="`mosaic-col--${i}`">
-          <img v-for="(src, j) in col" :key="j" :src="src" alt="" draggable="false" />
+          <img v-for="(src, j) in col" :key="j" :src="src" alt="" decoding="async" draggable="false" />
         </div>
       </div>
       <div class="mosaic-shade" />

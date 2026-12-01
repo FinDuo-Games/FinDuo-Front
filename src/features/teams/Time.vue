@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Crown, History, Mic, Pencil, Plus, Shield, ShieldQuestion, UserCheck, Users } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import Sheet from '@/shared/components/Sheet.vue'
 import ReportSheet from '@/shared/components/ReportSheet.vue'
@@ -20,7 +21,7 @@ import { useTeams } from '@/stores/social'
 import { useFinduo } from '@/stores/finduo'
 import { rankIn } from '@/services/teams.service'
 import { nameOf, photoOf, presenceOf } from '@/services/users.service'
-import { confirmAction, feedback } from '@/shared/composables/feedback'
+import { confirmAction, feedback, simulatedLoad } from '@/shared/composables/feedback'
 
 type Tab = 'elenco' | 'vagas' | 'historico' | 'gestao'
 
@@ -108,12 +109,15 @@ async function dissolve() {
   if (await confirmAction({ title: 'Desfazer o time?', body: 'Elenco, vagas e candidaturas somem. Não dá pra desfazer.', confirm: 'Desfazer time', danger: true }))
     if (feedback(teams.dissolve(team.value.id), 'Time desfeito.')) router.push('/times')
 }
+
+const load = simulatedLoad()
 </script>
 
 <template>
   <AppHeader :title="team?.name ?? 'Time'" back="/times" />
 
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="detail" :rows="3" /></main>
+  <main v-else class="page">
     <EmptyState v-if="!team" :icon="ShieldQuestion" title="Time não encontrado" text="Ele pode ter sido desfeito ou o link está errado.">
       <RouterLink to="/times" class="btn">Ver times</RouterLink>
     </EmptyState>

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Flag, Newspaper, SendHorizontal, Trash2 } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import Avatar from '@/shared/components/Avatar.vue'
 import PostCard from '@/shared/components/PostCard.vue'
 import PostComposer from '@/shared/components/PostComposer.vue'
@@ -15,7 +16,7 @@ import { clock } from '@/services/local/simulator'
 import { nameOf, photoOf } from '@/services/users.service'
 import { useFeed } from '@/stores/social'
 import { useSafety } from '@/stores/safety'
-import { confirmAction, feedback } from '@/shared/composables/feedback'
+import { confirmAction, feedback, simulatedLoad } from '@/shared/composables/feedback'
 
 const props = defineProps<{ id: string }>()
 const feed = useFeed()
@@ -37,11 +38,14 @@ const composer = ref(false)
 const sharing = ref(false)
 const report = ref<{ target: ReportTarget; id: string; label: string } | null>(null)
 const link = (id: string) => (id === ME ? '/perfil' : `/jogador/${id}`)
+
+const load = simulatedLoad()
 </script>
 
 <template>
   <AppHeader title="Publicação" back="/feed" />
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="detail" :rows="2" /></main>
+  <main v-else class="page">
     <EmptyState v-if="!post || hidden" :icon="Newspaper" title="Publicação indisponível" text="Ela foi excluída ou é de alguém que você bloqueou.">
       <button class="btn" @click="router.push('/feed')">Voltar pro feed</button>
     </EmptyState>

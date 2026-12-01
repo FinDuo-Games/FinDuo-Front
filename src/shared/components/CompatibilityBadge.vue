@@ -18,9 +18,10 @@ const level = computed(() => compatLevel(props.score))
 <style scoped>
 .compat { flex: none; display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
 .num { font-weight: 800; font-variant-numeric: tabular-nums; }
-.compat--alta { background: color-mix(in srgb, var(--color-like) 22%, transparent); color: #bbf7d0; }
-.compat--boa { background: color-mix(in srgb, var(--color-brand-2) 26%, transparent); color: #ddd6fe; }
-.compat--media { background: color-mix(in srgb, var(--color-warn) 20%, transparent); color: #fde68a; }
-.compat--baixa { background: var(--color-surface-3); color: var(--color-text-2); }
+.compat { border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 50%, transparent); }
+.compat--alta { --c: var(--color-like); color: #dcfce7; }
+.compat--boa { --c: var(--color-brand-2); color: #ede9fe; }
+.compat--media { --c: var(--color-warn); color: #fef3c7; }
+.compat--baixa { --c: var(--color-line-strong); color: var(--color-text-2); }
 .compat--glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 </style>

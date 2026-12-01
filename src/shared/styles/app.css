@@ -43,12 +43,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-.brand-text {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 /* ---------- botões ---------- */
 .btn {
@@ -116,11 +110,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tag {
   padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-2);
+  /* tag: texto e borda na cor da tag; o fundo é a cor da borda a 50% */
+  background: color-mix(in srgb, var(--tag-color, var(--color-line-strong)) 50%, transparent);
+  border: 1px solid var(--tag-color, var(--color-line-strong));
+  color: var(--tag-text, var(--color-text-2));
   font-size: var(--text-sm);
   font-weight: 500;
 }
+.tag--brand { --tag-color: var(--color-brand-2); --tag-text: #ede9fe; }
+.tag--goal { --tag-color: var(--color-like); --tag-text: #dcfce7; }
 
 /* ---------- superfícies ---------- */
 .surface {
@@ -163,11 +161,27 @@ textarea.input { padding: var(--space-sm) var(--space-md); min-height: 6rem; res
   -webkit-backdrop-filter: blur(16px);
 }
 .page { flex: 1; display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xs) var(--space-md) var(--space-xl); }
-.section-title { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.section-title { font-size: var(--text-md); font-weight: 700; color: var(--color-text); letter-spacing: -0.01em; }
 
 /* ---------- esqueleto ---------- */
-.skeleton { background: var(--color-surface-2); animation: pulse 1.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: 0.5; } }
+.skeleton {
+  background: linear-gradient(100deg, var(--color-surface-2) 40%, color-mix(in srgb, var(--color-surface-2), #fff 7%) 50%, var(--color-surface-2) 60%) 0 0 / 220% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+
+/* imagens: entram com fade quando terminam de carregar (classe posta em main.ts); o fundo segura o lugar */
+img { transition: opacity 0.25s ease; }
+img:not(.img-ready) { opacity: 0; }
+
+/* aviso fixo no topo (sem conexão, versão nova) */
+.top-notice {
+  position: fixed; z-index: 60; left: 50%; translate: -50% 0; top: calc(env(safe-area-inset-top) + var(--space-xs));
+  width: min(calc(100% - 2 * var(--space-sm)), 26rem); display: flex; align-items: center; gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); background: var(--color-surface-2);
+  border: 1px solid var(--color-line-strong); box-shadow: 0 10px 30px rgb(0 0 0 / 0.5); font-size: var(--text-sm);
+}
+.top-notice p { flex: 1; min-width: 0; }
 
 /* ---------- estados vazios ---------- */
 .state {
@@ -243,13 +257,13 @@ a.item:hover { background: var(--color-surface); }
 .demo-tag {
   display: inline-flex; align-items: center; gap: 3px;
   padding: 1px 7px; border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-warn) 16%, transparent); color: #fcd34d;
+  background: color-mix(in srgb, var(--color-warn) 35%, transparent); border: 1px solid color-mix(in srgb, var(--color-warn) 70%, transparent); color: #fef3c7;
   font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
 }
 .plus-tag {
   display: inline-flex; align-items: center; gap: 3px;
   padding: 1px 7px; border-radius: var(--radius-full);
-  background: var(--color-brand); color: #fff;
+  background: color-mix(in srgb, var(--color-brand-2) 50%, transparent); border: 1px solid var(--color-brand-2); color: #ede9fe;
   font-size: 0.6875rem; font-weight: 700; white-space: nowrap;
 }
 .notice {

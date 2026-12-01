@@ -3,12 +3,13 @@ import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { CalendarClock, Flame, MessageCircle, UserRound, UsersRound } from 'lucide-vue-next'
 import FeedbackHost from '@/shared/components/FeedbackHost.vue'
+import AppStatusBar from '@/shared/components/AppStatusBar.vue'
 import { useChat } from '@/stores/chat'
 import { usePartiesStore } from '@/stores/parties'
 import { useCommunities } from '@/stores/social'
 import { bounce, page } from '@/shared/lib/motion'
 import { startSimulator } from '@/services/local/simulator'
-import type { Section } from '@/app/router'
+import { prefetchTabs, type Section } from '@/app/router'
 
 const chat = useChat()
 const parties = usePartiesStore()
@@ -25,7 +26,10 @@ const tabs = computed<{ to: string; section: Section; label: string; icon: unkno
 ])
 const isCurrent = (s: Section) => route.meta.section === s
 
-onMounted(startSimulator)
+onMounted(() => {
+  startSimulator()
+  prefetchTabs()
+})
 </script>
 
 <template>
@@ -54,6 +58,7 @@ onMounted(startSimulator)
       </RouterLink>
     </nav>
     <FeedbackHost />
+    <AppStatusBar />
   </div>
 </template>
 

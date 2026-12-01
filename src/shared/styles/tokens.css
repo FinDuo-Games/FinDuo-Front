@@ -16,7 +16,8 @@
   --color-brand: #7c3aed;
   --color-brand-2: #8b5cf6; /* mesmo roxo um tom acima, pra ícones e detalhes no fundo escuro */
   --color-brand-deep: #6d28d9;
-  --gradient-brand: linear-gradient(135deg, var(--color-brand-2) 0%, var(--color-brand-deep) 100%);
+  /* cor chapada: o roxo é a marca, o degradê era enfeite (veja docs/UNSLOP.md) */
+  --gradient-brand: var(--color-brand);
   --color-like: #22c55e;
   --color-pass: #f43f5e;
   --color-undo: #facc15;

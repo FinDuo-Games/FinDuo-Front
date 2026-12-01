@@ -6,6 +6,7 @@ import {
   Shield, ShieldCheck, Sparkles, Trash2, Trophy, Users, UsersRound, X,
 } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import StatusIndicator from '@/shared/components/StatusIndicator.vue'
 import GameBadge from '@/shared/components/GameBadge.vue'
 import EloBadge from '@/shared/components/EloBadge.vue'
@@ -20,7 +21,7 @@ import { PRESENCE_LABEL } from '@/services/availability.service'
 import { MAX_PHOTOS, useFinduo } from '@/stores/finduo'
 import { readPhoto } from '@/shared/lib/photo'
 import { fade, haptic } from '@/shared/lib/motion'
-import { confirmAction } from '@/shared/composables/feedback'
+import { confirmAction, simulatedLoad } from '@/shared/composables/feedback'
 
 const store = useFinduo()
 const router = useRouter()
@@ -109,6 +110,8 @@ const SHORTCUTS = [
   { to: '/perfil/privacidade', icon: ShieldCheck, label: 'Privacidade, bloqueios e dados' },
   { to: '/notificacoes', icon: Bell, label: 'Notificações' },
 ]
+
+const load = simulatedLoad()
 </script>
 
 <template>
@@ -116,7 +119,8 @@ const SHORTCUTS = [
     <RouterLink to="/perfil/editar" class="btn btn--ghost btn--sm"><Pencil :size="16" aria-hidden="true" /> Editar</RouterLink>
   </AppHeader>
 
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="profile" :rows="2" /></main>
+  <main v-else class="page">
     <!-- capa: é assim que os outros te veem -->
     <section class="hero" :style="p.accent && store.isPlus ? { '--accent': p.accent } : undefined" :class="{ 'hero--accent': p.accent && store.isPlus }" aria-label="Seu card">
       <img v-if="p.photo" :src="p.photo" alt="" class="hero-img" />
@@ -163,7 +167,7 @@ const SHORTCUTS = [
       <h3 id="style-title" class="section-title">Estilo, objetivos e gostos</h3>
       <ul class="tags">
         <li class="tag tag--brand">{{ p.vibe }}</li>
-        <li v-for="s in p.styles" :key="s" class="tag">{{ s }}</li>
+        <li v-for="s in p.styles.filter((x) => x !== p.vibe)" :key="s" class="tag">{{ s }}</li>
         <li v-for="g in p.goals" :key="g" class="tag tag--goal">{{ g }}</li>
       </ul>
       <ul v-if="p.interests.length" class="tags">
@@ -298,7 +302,7 @@ const SHORTCUTS = [
 .hero { position: relative; aspect-ratio: 4 / 4.6; border-radius: var(--radius-xl); overflow: hidden; background: var(--color-surface-2); }
 .hero--accent { box-shadow: 0 0 0 3px var(--accent), 0 20px 50px -20px var(--accent); }
 .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hero-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: 800; color: rgb(255 255 255 / 0.85); background: var(--gradient-brand); }
+.hero-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: 800; color: var(--color-muted); background: var(--color-surface-2); }
 .hero--accent .hero-empty { background: linear-gradient(135deg, var(--accent), #000); }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgb(0 0 0 / 0.85)); }
 .hero-info { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-lg); display: grid; gap: var(--space-2xs); color: #fff; }
@@ -311,8 +315,6 @@ const SHORTCUTS = [
 .bar span { display: block; height: 100%; border-radius: inherit; background: var(--gradient-brand); transition: width var(--dur-short) var(--ease-out); }
 .bio { color: var(--color-text-2); line-height: 1.6; white-space: pre-line; }
 .tag { display: inline-flex; align-items: center; gap: 4px; }
-.tag--brand { background: color-mix(in srgb, var(--color-brand) 24%, transparent); color: #ddd6fe; }
-.tag--goal { background: color-mix(in srgb, var(--color-like) 14%, transparent); color: #bbf7d0; }
 .link-tag { text-decoration: none; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xs); }
 .stat { display: grid; justify-items: center; gap: 2px; padding: var(--space-sm) var(--space-2xs); border-radius: var(--radius-md); background: var(--color-surface); text-align: center; }

@@ -6,6 +6,7 @@ import {
   SendHorizontal, Unlink, UserPlus, UserRound, Users,
 } from 'lucide-vue-next'
 import Avatar from '@/shared/components/Avatar.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import MediaImg from '@/shared/components/MediaImg.vue'
 import Sheet from '@/shared/components/Sheet.vue'
 import Toggle from '@/shared/components/Toggle.vue'
@@ -24,7 +25,7 @@ import { useGroup } from '@/stores/group'
 import { useSafety } from '@/stores/safety'
 import { animate, bounce, drop, reduceMotion } from '@/shared/lib/motion'
 import { readPhoto } from '@/shared/lib/photo'
-import { confirmAction, feedback, toast } from '@/shared/composables/feedback'
+import { confirmAction, feedback, simulatedLoad, toast } from '@/shared/composables/feedback'
 
 const props = defineProps<{ id: string }>()
 const chat = useChat()
@@ -38,6 +39,7 @@ const blocked = computed(() => !!peer.value?.userIds.some((id) => safety.blocked
 const typing = computed(() => chat.isTyping(props.id))
 
 const draft = ref('')
+const load = simulatedLoad(260)
 const log = ref<HTMLElement | null>(null)
 const menuOpen = ref(false)
 const attachOpen = ref(false)
@@ -54,6 +56,7 @@ async function scrollEnd() {
   log.value?.scrollTo({ top: log.value.scrollHeight, behavior: reduceMotion() ? 'auto' : 'smooth' })
 }
 onMounted(() => { chat.setActive(props.id); chat.markRead(props.id); scrollEnd() })
+watch(() => load.loading, (l) => { if (!l) void scrollEnd() })
 onBeforeUnmount(() => chat.setActive(null))
 watch(() => conv.value?.messages.length, () => { chat.markRead(props.id); scrollEnd() })
 watch(typing, scrollEnd)
@@ -165,7 +168,8 @@ const host = (url?: string) => {
     </template>
   </header>
 
-  <main v-if="!conv || !peer" class="page">
+  <main v-if="load.loading" class="chat"><LoadingSkeleton variant="chat" :rows="6" /></main>
+  <main v-else-if="!conv || !peer" class="page">
     <div class="state">
       <h2>Conversa não encontrada</h2>
       <p>Esse match foi desfeito ou nunca existiu.</p>

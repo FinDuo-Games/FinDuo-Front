@@ -137,7 +137,7 @@ const host = (url: string) => {
 .demo-visual { position: relative; display: grid; place-items: center; color: #fff; }
 .dv-play { width: 3.5rem; height: 3.5rem; display: grid; place-items: center; border-radius: 50%; background: rgb(0 0 0 / 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .dv-label { position: absolute; left: var(--space-sm); bottom: var(--space-sm); font-weight: 700; font-size: var(--text-sm); text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
-.dv-tag { position: absolute; right: var(--space-sm); top: var(--space-sm); background: rgb(0 0 0 / 0.55); }
+.dv-tag { position: absolute; right: var(--space-sm); top: var(--space-sm); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .link-card, .party-card { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-surface-2); color: var(--color-text); text-decoration: none; font-size: var(--text-sm); min-width: 0; }
 .link-card span:nth-child(2) { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .party-card svg { color: var(--color-brand-2); flex: none; }

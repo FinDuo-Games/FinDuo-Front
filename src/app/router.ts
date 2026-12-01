@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { setNavDirection } from '@/shared/lib/motion'
+import { nav, setNavDirection } from '@/shared/lib/motion'
+import { PARTY_TABS, SOCIAL_TABS } from '@/app/nav'
 import { useFinduo } from '@/stores/finduo'
 
 export type Section = 'descobrir' | 'partidas' | 'comunidades' | 'matches' | 'perfil'
@@ -20,6 +21,8 @@ declare module 'vue-router' {
 
 const r = (path: string, name: string, load: () => Promise<unknown>, meta: RouteRecordRaw['meta'] = {}, props = false): RouteRecordRaw =>
   ({ path, name, component: load as never, meta, props })
+
+const TAB_GROUPS = [PARTY_TABS, SOCIAL_TABS].map((g) => g.map((t) => t.name))
 
 export const routes: RouteRecordRaw[] = [
   r('/entrar', 'entrar', () => import('@/features/auth/Entrar.vue'), { public: true, full: true }),
@@ -78,4 +81,29 @@ router.beforeEach((to) => {
 })
 router.beforeEach((to, from) => {
   setNavDirection({ order: from.meta.order, overlay: from.meta.overlay, matched: from.matched.length > 0 }, { order: to.meta.order, overlay: to.meta.overlay })
+  /* troca entre abas internas da mesma seção: só o conteúdo desliza, cabeçalho e abas ficam */
+  nav.inner = TAB_GROUPS.some((g) => g.includes(String(from.name)) && g.includes(String(to.name)))
 })
+
+/* deploy novo apaga os arquivos antigos: se a tela não carregar, recarrega a página direto no destino */
+const CHUNK_ERROR = /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i
+router.onError((err, to) => {
+  if (!CHUNK_ERROR.test(String(err?.message ?? err))) return
+  const key = 'finduo:chunk-reload'
+  if (sessionStorage.getItem(key) === to.fullPath) return /* já tentou uma vez: não entra em loop */
+  sessionStorage.setItem(key, to.fullPath)
+  window.location.assign(to.fullPath)
+})
+
+/** Baixa as telas das 5 abas quando o navegador estiver ocioso, pra troca de aba não esperar rede. */
+export function prefetchTabs() {
+  const names = ['descobrir', 'partidas', 'comunidades', 'matches', 'perfil', 'feed', 'times', 'grupo', 'agenda', 'agora']
+  const run = () => {
+    for (const r of routes) {
+      if (names.includes(String(r.name)) && typeof r.component === 'function') void (r.component as () => Promise<unknown>)().catch(() => {})
+    }
+  }
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback
+  if (idle) idle(run)
+  else setTimeout(run, 1500)
+}

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { CalendarClock, CalendarX, Check, Crown, Lock, Megaphone, Mic, Monitor, Pencil, Play, Send, Square, Star, Timer, UserPlus, Users, X } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import Avatar from '@/shared/components/Avatar.vue'
 import GameBadge from '@/shared/components/GameBadge.vue'
 import StatusIndicator from '@/shared/components/StatusIndicator.vue'
@@ -22,7 +23,7 @@ import { useReputation } from '@/stores/safety'
 import { availabilityService } from '@/services/availability.service'
 import { nameOf, photoOf, presenceOf } from '@/services/users.service'
 import { communityById } from '@/services/communities.service'
-import { confirmAction, feedback } from '@/shared/composables/feedback'
+import { confirmAction, feedback, simulatedLoad } from '@/shared/composables/feedback'
 
 const props = defineProps<{ id: string }>()
 const parties = usePartiesStore()
@@ -75,11 +76,14 @@ function sendTo(convId: string) {
   if (!p.value) return
   if (feedback(chat.send(convId, { kind: 'party', text: p.value.title, ref: p.value.id }), 'Convite pra partida enviado na conversa.')) shareOpen.value = false
 }
+
+const load = simulatedLoad()
 </script>
 
 <template>
   <AppHeader title="Partida" back="/partidas" />
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="detail" :rows="3" /></main>
+  <main v-else class="page">
     <EmptyState v-if="!p" :icon="CalendarX" title="Partida não encontrada" text="Ela foi apagada ou o link está errado.">
       <RouterLink to="/partidas" class="btn">Ver partidas</RouterLink>
     </EmptyState>

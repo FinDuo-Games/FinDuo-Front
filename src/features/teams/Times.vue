@@ -120,7 +120,7 @@ watch([tab, () => load.loading], () => setTimeout(() => listEl.value && cascade(
       <template v-else-if="tab === 'times'">
         <label class="field">
           <span class="visually-hidden">Buscar time</span>
-          <span class="search"><Search :size="16" aria-hidden="true" /><input v-model="query" class="input" type="search" placeholder="Buscar por nome ou tag" /></span>
+          <span class="search"><Search :size="16" aria-hidden="true" /><input v-model="query" class="input" type="search" placeholder="Buscar por nome ou tag" aria-label="Buscar times" /></span>
         </label>
         <div v-if="directory.length" ref="listEl" class="list">
           <div v-for="t in directory" :key="t.id" class="cascade"><TeamCard :team="t" :status="teams.isMember(t, ME) ? roleIn(t) : undefined" /></div>

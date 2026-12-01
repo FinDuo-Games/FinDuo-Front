@@ -155,7 +155,7 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
   <header class="topbar overlay-bar">
     <h1 class="logo">Fin<span class="logo-duo">Duo</span></h1>
     <div class="bar-right">
-      <RouterLink v-if="!store.hasProfile" to="/perfil/editar" class="glass-pill">Montar perfil</RouterLink>
+      <RouterLink v-if="!store.hasProfile" to="/perfil/editar" class="glass-pill setup-pill">Montar perfil</RouterLink>
       <RouterLink to="/agora" class="glass-pill now-pill" :aria-label="`Bora jogar agora: ${onlineNow} procurando`">
         <Radio :size="15" aria-hidden="true" /> Agora <span class="now-count">{{ onlineNow }}</span>
       </RouterLink>
@@ -262,8 +262,9 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
 </template>
 
 <style scoped>
-.logo { font-size: 1.625rem; font-weight: 800; letter-spacing: -0.04em; color: #fff; text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
+.logo { flex: none; white-space: nowrap; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.04em; color: #fff; text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
 .logo-duo { color: var(--color-brand-2); }
+@media (max-width: 440px) { .setup-pill { display: none; } }
 .filter-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-brand-2); box-shadow: 0 0 0 2px #000; }
 
 /* a foto ocupa a tela toda; topo e botões ficam por cima dela */

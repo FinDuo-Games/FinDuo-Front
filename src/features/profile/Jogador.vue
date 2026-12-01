@@ -3,6 +3,7 @@ import { computed, ref, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { Ban, Flag, Gamepad2, MapPin, MessageCircle, Mic, MicOff, Monitor, MoreHorizontal, Star, UserPlus, UserX } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import StatusIndicator from '@/shared/components/StatusIndicator.vue'
 import GameBadge from '@/shared/components/GameBadge.vue'
 import EloBadge from '@/shared/components/EloBadge.vue'
@@ -31,7 +32,7 @@ import { useChat } from '@/stores/chat'
 import { useSafety } from '@/stores/safety'
 import { useFeed } from '@/stores/social'
 import { drop } from '@/shared/lib/motion'
-import { confirmAction, feedback, toast } from '@/shared/composables/feedback'
+import { confirmAction, feedback, toast, simulatedLoad } from '@/shared/composables/feedback'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -71,6 +72,8 @@ async function block() {
   if (!u.value) return
   if (await confirmAction({ title: `Bloquear ${u.value.tag}?`, body: 'Essa pessoa some do deck, do feed, das partidas e das conversas. Dá pra desbloquear em Privacidade.', confirm: 'Bloquear', danger: true })) feedback(safety.block(props.id), `${u.value.tag} bloqueado.`)
 }
+
+const load = simulatedLoad()
 </script>
 
 <template>
@@ -87,7 +90,8 @@ async function block() {
     </div>
   </AppHeader>
 
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="profile" :rows="2" /></main>
+  <main v-else class="page">
     <EmptyState v-if="!u" :icon="UserX" title="Jogador não encontrado" text="O link está errado ou o perfil não existe mais.">
       <RouterLink to="/" class="btn">Voltar pro deck</RouterLink>
     </EmptyState>
@@ -98,7 +102,7 @@ async function block() {
 
     <template v-else>
       <section class="hero" aria-label="Perfil">
-        <img :src="u.photo" alt="" class="hero-img" />
+        <img :src="u.photo" alt="" class="hero-img" fetchpriority="high" />
         <div class="hero-shade" aria-hidden="true" />
         <div class="hero-info">
           <StatusIndicator :status="u.presence" label class="hero-status" />
@@ -138,7 +142,7 @@ async function block() {
         <h3 id="style-title" class="section-title">Estilo e objetivos</h3>
         <ul class="tags">
           <li class="tag tag--brand">{{ u.vibe }}</li>
-          <li v-for="s in u.styles" :key="s" class="tag">{{ s }}</li>
+          <li v-for="s in u.styles.filter((x) => x !== u?.vibe)" :key="s" class="tag">{{ s }}</li>
           <li v-for="g in u.goals" :key="g" class="tag tag--goal">{{ g }}</li>
         </ul>
         <ul v-if="ids.length" class="tags">
@@ -202,6 +206,4 @@ async function block() {
 .fav svg { fill: currentColor; }
 .bio { color: var(--color-text-2); line-height: 1.6; }
 .tag { display: inline-flex; align-items: center; gap: 4px; }
-.tag--brand { background: color-mix(in srgb, var(--color-brand) 24%, transparent); color: #ddd6fe; }
-.tag--goal { background: color-mix(in srgb, var(--color-like) 14%, transparent); color: #bbf7d0; }
 </style>

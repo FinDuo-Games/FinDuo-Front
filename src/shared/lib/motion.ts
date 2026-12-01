@@ -70,7 +70,15 @@ export const drop = {
 /* ---------- troca de tela: swipe horizontal ---------- */
 
 /** Direção da navegação atual: 1 = a nova tela vem da direita, -1 = vem da esquerda, 0 = sem deslize. */
-export const nav = { dir: 1 }
+export const nav = { dir: 1, inner: false }
+
+/** Cabeçalho e abas da seção: na troca entre abas internas eles ficam parados. */
+const CHROME = '.app-header, .section-tabs'
+/** O que desliza: a tela inteira, ou só o conteúdo quando é troca de aba interna. */
+function movers(node: HTMLElement): Element[] {
+  if (!nav.inner || !node.querySelector(':scope > .section-tabs')) return [node]
+  return [...node.children].filter((c) => !c.matches(CHROME))
+}
 
 /**
  * Cada rota tem uma posição (`meta.order`, da esquerda pra direita) ou é uma tela "por cima" (`meta.overlay`).
@@ -90,15 +98,16 @@ const SLIDE = { duration: 0.38, ease: [0.32, 0.72, 0, 1] as const }
 export const page = {
   enter(el: Element, done: () => void) {
     const node = el as HTMLElement
+    const targets = movers(node)
     let ended = false
     const finish = () => {
       if (ended) return
       ended = true
       /* sem transform sobrando: senão os overlays position:fixed da tela ficam presos nela */
-      node.style.transform = ''
+      for (const m of [node, ...targets] as HTMLElement[]) m.style.transform = ''
       done()
     }
-    const a = animate(el, { x: [`${nav.dir * 100}%`, '0%'] }, t(SLIDE))
+    const a = animate(targets, { x: [`${nav.dir * 100}%`, '0%'] }, t(SLIDE))
     a.finished.then(finish)
     /* se a aba estiver em segundo plano a animação pausa; a tela não pode ficar fora do lugar */
     window.setTimeout(() => { if (!ended) { a.stop(); finish() } }, 800)
@@ -109,7 +118,10 @@ export const page = {
     Object.assign(node.style, { position: 'absolute', top: '0', left: '0', width: '100%', pointerEvents: 'none' })
     let ended = false
     const finish = () => { if (!ended) { ended = true; done() } }
-    animate(el, { x: ['0%', `${nav.dir * -100}%`] }, t(SLIDE)).finished.then(finish)
+    const targets = movers(node)
+    /* troca interna: o cabeçalho da tela nova já está no mesmo lugar, o da antiga some */
+    if (targets[0] !== node) node.querySelectorAll<HTMLElement>(':scope > .app-header, :scope > .section-tabs').forEach((c) => (c.style.visibility = 'hidden'))
+    animate(targets, { x: ['0%', `${nav.dir * -100}%`] }, t(SLIDE)).finished.then(finish)
     window.setTimeout(finish, 800)
   },
 }

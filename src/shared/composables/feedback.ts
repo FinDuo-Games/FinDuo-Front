@@ -51,9 +51,11 @@ export function answerConfirm(v: boolean) {
 }
 
 /** Carregamento simulado curto (vira o fetch quando o back existir). */
-export function simulatedLoad(ms = 320) {
-  const state = reactive({ loading: true })
-  setTimeout(() => (state.loading = false), ms)
+const loaded = new Set<string>()
+export function simulatedLoad(ms = 320, key = typeof location === 'undefined' ? '' : location.pathname) {
+  /* como um cache de verdade: o esqueleto aparece só na primeira abertura de cada tela; depois os dados já estão aí */
+  const state = reactive({ loading: !loaded.has(key) })
+  if (state.loading) setTimeout(() => { state.loading = false; loaded.add(key) }, ms)
   return state
 }
 

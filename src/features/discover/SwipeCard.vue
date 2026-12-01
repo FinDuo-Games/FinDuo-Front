@@ -5,7 +5,6 @@ import type { Card, Presence } from '@/domain/types'
 import type { Compatibility } from '@/domain/compatibility'
 import { SIZE_LABEL, gameById } from '@/domain/games'
 import Slots from '@/shared/components/Slots.vue'
-import CompatibilityBadge from '@/shared/components/CompatibilityBadge.vue'
 import StatusIndicator from '@/shared/components/StatusIndicator.vue'
 import WhyMatch from '@/shared/components/WhyMatch.vue'
 import { animate, haptic, reduceMotion } from '@/shared/lib/motion'
@@ -158,11 +157,6 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
     <div class="info">
       <div class="pill-row">
         <span class="pill">{{ game?.name }}</span>
-        <span class="pill">
-          <template v-if="isGroup">{{ free }} {{ free === 1 ? 'vaga' : 'vagas' }}</template>
-          <template v-else>Procura {{ SIZE_LABEL[card.size].toLowerCase() }}</template>
-        </span>
-        <CompatibilityBadge v-if="compat" :score="compat.score" glass class="pill-compat" />
       </div>
       <div class="title-row">
         <div class="title">
@@ -204,7 +198,7 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
           <h3 class="label">No grupo</h3>
           <ul class="members">
             <li v-for="m in card.members" :key="m.id">
-              <img :src="m.photo" alt="" draggable="false" />
+              <img :src="m.photo" alt="" loading="lazy" decoding="async" draggable="false" />
               <span><strong>{{ m.tag }}</strong> {{ m.role }} · {{ m.rank }}</span>
             </li>
           </ul>
@@ -234,7 +228,7 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 /* foto */
 .photo { position: absolute; inset: 0; display: grid; gap: 2px; z-index: -2; background: var(--color-surface-3); }
 .photo img, .photo-fallback { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
-.photo-fallback { display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: rgb(255 255 255 / 0.5); background: var(--gradient-brand); }
+.photo-fallback { display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: var(--color-muted); background: var(--color-surface-2); }
 .photo--n2 { grid-template-columns: 1fr 1fr; }
 .photo--n3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .photo--n3 > :first-child { grid-row: span 2; }
@@ -265,7 +259,9 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 .pill {
   padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-full);
-  background: rgb(255 255 255 / 0.16);
+  /* fundo na mesma cor da borda, a 50% */
+  background: rgb(255 255 255 / 0.25);
+  border: 1px solid rgb(255 255 255 / 0.5);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-size: var(--text-xs);
@@ -291,7 +287,6 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 .where-status { margin-left: var(--space-xs); --ring: transparent; }
 .where-status :deep(.status-label) { color: rgb(255 255 255 / 0.85); }
 .top-reason { font-size: var(--text-sm); font-weight: 600; color: #bbf7d0; }
-.pill-compat { margin-left: auto; }
 
 .info-btn {
   flex: none;
@@ -309,8 +304,8 @@ const passOpacity = computed(() => Math.min(1, Math.max(0, -pos.x / THRESHOLD)))
 .details { flex: 0 1 auto; display: grid; align-content: start; gap: var(--space-md); overflow-y: auto; min-height: 0; touch-action: pan-y; padding-top: var(--space-xs); animation: up var(--dur-short) var(--ease-out); }
 .bio { color: rgb(255 255 255 / 0.9); line-height: 1.55; }
 .block { display: grid; gap: var(--space-xs); }
-.label { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: rgb(255 255 255 / 0.6); }
-.tag--want { background: rgb(255 255 255 / 0.14); color: #fff; }
+.label { font-size: var(--text-sm); font-weight: 600; color: rgb(255 255 255 / 0.75); }
+.tag--want { --tag-color: rgb(255 255 255 / 0.5); --tag-text: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xs) var(--space-md); font-size: var(--text-sm); color: rgb(255 255 255 / 0.88); }
 .facts li { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gradient-brand); margin-inline: 4px; }

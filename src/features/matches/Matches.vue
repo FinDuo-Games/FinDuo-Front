@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Gamepad2, HeartHandshake, X } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
+import { simulatedLoad } from '@/shared/composables/feedback'
 import Avatar from '@/shared/components/Avatar.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import { SIZE_LABEL, gameLabel } from '@/domain/games'
@@ -43,14 +45,17 @@ const preview = (m?: ChatMessage) => {
 const meta = (c: Conversation, p: NonNullable<ReturnType<typeof chat.peerOf>>) =>
   c.kind === 'dm' ? `Conversa direta${p.game ? ` · ${gameLabel(p.game)}` : ''}` : p.card?.kind === 'group' ? `${gameLabel(p.game ?? '')} · Grupo de ${SIZE_LABEL[p.card.size].toLowerCase()}` : `${gameLabel(p.game ?? '')} · ${p.subtitle}`
 
+const load = simulatedLoad()
 const main = ref<HTMLElement | null>(null)
-onMounted(() => { if (main.value) cascade(main.value.querySelectorAll('.bubble-link, .item, .empty-state > *')) })
+watch(() => load.loading, (l) => { if (!l) void nextTick(() => main.value && cascade(main.value.querySelectorAll('.bubble-link, .item, .empty-state > *'))) }, { immediate: true })
+
 </script>
 
 <template>
   <AppHeader title="Matches" />
 
-  <main ref="main" class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="list" :rows="5" /></main>
+  <main v-else ref="main" class="page">
     <EmptyState v-if="!rows.length && !store.likedYou.length" :icon="HeartHandshake" title="Nenhum match ainda" text="Quando alguém que você curtiu também curtir você, aparece aqui.">
       <RouterLink to="/" class="btn">Descobrir jogadores</RouterLink>
       <RouterLink to="/agora" class="btn btn--ghost">Quem está on agora</RouterLink>

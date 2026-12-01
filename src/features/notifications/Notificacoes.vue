@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { BellOff, CheckCheck, Settings } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
+import LoadingSkeleton from '@/shared/components/LoadingSkeleton.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
 import NotificationItem from '@/shared/components/NotificationItem.vue'
 import Sheet from '@/shared/components/Sheet.vue'
@@ -10,7 +11,7 @@ import Toggle from '@/shared/components/Toggle.vue'
 import { NOTIF_CATEGORIES, type AppNotification, type NotifCategory } from '@/domain/types'
 import { useNotifications } from '@/stores/notifications'
 import { clock } from '@/services/local/simulator'
-import { confirmAction } from '@/shared/composables/feedback'
+import { confirmAction, simulatedLoad } from '@/shared/composables/feedback'
 
 const LABEL: Record<NotifCategory, string> = {
   matches: 'Matches', mensagens: 'Mensagens', curtidas: 'Curtidas', grupos: 'Grupos',
@@ -35,6 +36,8 @@ function open(n: AppNotification) {
 async function clearRead() {
   if (await confirmAction({ title: 'Limpar notificações lidas?', body: 'As que você já viu somem daqui.', confirm: 'Limpar', danger: true })) notifs.clearRead()
 }
+
+const load = simulatedLoad()
 </script>
 
 <template>
@@ -43,7 +46,8 @@ async function clearRead() {
     <button class="icon-btn" aria-label="Preferências de notificação" @click="prefsOpen = true"><Settings :size="22" aria-hidden="true" /></button>
   </AppHeader>
 
-  <main class="page">
+  <main v-if="load.loading" class="page"><LoadingSkeleton variant="list" :rows="6" /></main>
+  <main v-else class="page">
     <div class="chips chips--scroll" role="group" aria-label="Categorias">
       <button type="button" class="chip" :aria-pressed="!cat" @click="cat = undefined">Todas<span v-if="notifs.unread" class="chip-count">{{ notifs.unread }}</span></button>
       <button v-for="c in NOTIF_CATEGORIES" :key="c" type="button" class="chip" :aria-pressed="cat === c" @click="cat = c">
