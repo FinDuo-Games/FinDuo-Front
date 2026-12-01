@@ -153,9 +153,8 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
 
 <template>
   <header class="topbar overlay-bar">
-    <h1 class="logo">Fin<span class="logo-duo">Duo</span></h1>
+    <h1 class="logo" aria-label="FinDuo">F<span class="logo-duo">D</span></h1>
     <div class="bar-right">
-      <RouterLink v-if="!store.hasProfile" to="/perfil/editar" class="glass-pill setup-pill">Montar perfil</RouterLink>
       <RouterLink to="/agora" class="glass-pill now-pill" :aria-label="`Bora jogar agora: ${onlineNow} procurando`">
         <Radio :size="15" aria-hidden="true" /> Agora <span class="now-count">{{ onlineNow }}</span>
       </RouterLink>
@@ -264,7 +263,6 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
 <style scoped>
 .logo { flex: none; white-space: nowrap; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.04em; color: #fff; text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
 .logo-duo { color: var(--color-brand-2); }
-@media (max-width: 440px) { .setup-pill { display: none; } }
 .filter-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-brand-2); box-shadow: 0 0 0 2px #000; }
 
 /* a foto ocupa a tela toda; topo e botões ficam por cima dela */
@@ -280,7 +278,7 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
   color: #fff;
 }
 .glass:hover { background: rgb(0 0 0 / 0.5); }
-.glass-pill { padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-btn); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.glass-pill { white-space: nowrap; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-btn); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
 .now-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 2.5rem; }
 .now-pill svg { color: var(--status-procurando); }
 .now-count { min-width: 1.2rem; height: 1.2rem; padding: 0 4px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); font-size: 0.6875rem; font-weight: 800; }
