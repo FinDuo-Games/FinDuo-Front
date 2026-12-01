@@ -10,7 +10,7 @@ import type { PartyDraft } from '@/domain/parties'
 import type {
   AppNotification, Application, Availability, AvailabilityException, Card, ChatMessage, Community, CommunityEvent,
   Conversation, Decision, DemoUser, Experience, Group, IntegrationId, IntegrationState, NotifCategory, Party, Plan,
-  Post, Presence, PrivacySettings, Report, ReportTarget, Result, Review, ReviewCategory, Team, TimeRange, UserId, Vacancy,
+  Post, Presence, PrivacySettings, Report, ReportTarget, Result, Review, ReviewCategory, SteamProfile, Team, TimeRange, UserId, Vacancy,
 } from '@/domain/types'
 import type { CommunityDraft, CommunityRole } from '@/services/communities.service'
 import type { TeamDraft } from '@/services/teams.service'
@@ -227,6 +227,14 @@ export interface PrivacyService {
   exportData(): string
   restoreDemo(): void
   wipe(): Promise<void>
+}
+
+/** Login com a Steam (funções em /api/steam). Única integração com back de verdade, desligada sem chave. */
+export interface SteamService {
+  available(): Promise<boolean>
+  loginUrl(): string
+  sync(now?: number): Promise<Result<SteamProfile>>
+  logout(): Promise<void>
 }
 
 export interface IntegrationsService {

@@ -477,6 +477,20 @@ export interface IntegrationState {
   linked: boolean
   handle?: string
   at?: number
+  /** true quando veio do login oficial (hoje só Steam); false/ausente = digitado, modo demonstração */
+  verified?: boolean
+  steam?: SteamProfile
+}
+
+/** O que o login com a Steam traz (via /api/steam/me). */
+export interface SteamProfile {
+  steamId: string
+  name: string
+  avatar: string | null
+  profileUrl: string
+  gamesPrivate: boolean
+  games: { appid: number; name: string; hours: number; icon?: string }[]
+  fetchedAt: number
 }
 
 /* ---------------- resultado de comandos ---------------- */

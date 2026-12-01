@@ -29,6 +29,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        /* /api é das funções do Vercel (login da Steam): o service worker não pode responder no lugar delas */
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
