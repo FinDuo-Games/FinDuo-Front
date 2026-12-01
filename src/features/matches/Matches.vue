@@ -76,10 +76,10 @@ watch(() => load.loading, (l) => { if (!l) void nextTick(() => main.value && cas
 
       <section v-if="store.likedYou.length" aria-labelledby="liked-title" class="section">
         <div class="section-head">
-          <h2 id="liked-title" class="section-title">Curtiram você</h2>
+          <h2 id="liked-title" class="section-title">Querem jogar com você</h2>
           <span class="count-badge">{{ store.likedYou.length }}</span>
         </div>
-        <ul class="liked-grid">
+        <ul class="liked-row">
           <li v-for="card in store.likedYou" :key="card.id" class="liked-tile">
             <img v-if="card.members[0]?.photo" :src="card.members[0].photo" alt="" class="liked-photo" loading="lazy" decoding="async" />
             <span v-else class="liked-photo liked-photo--empty">{{ card.name.slice(0, 2).toUpperCase() }}</span>
@@ -125,7 +125,13 @@ watch(() => load.loading, (l) => { if (!l) void nextTick(() => main.value && cas
 .strip::-webkit-scrollbar { display: none; }
 .bubble-link { display: grid; justify-items: center; gap: var(--space-xs); width: 4.5rem; text-decoration: none; color: var(--color-text); }
 .bubble-name { font-size: var(--text-xs); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.liked-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.liked-row {
+  list-style: none; margin: 0 calc(var(--space-md) * -1); padding: 0 var(--space-md) var(--space-2xs);
+  display: flex; gap: var(--space-sm); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-md);
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.liked-row::-webkit-scrollbar { display: none; }
+.liked-row .liked-tile { flex: none; width: 10.5rem; scroll-snap-align: start; }
 .liked-tile { position: relative; aspect-ratio: 1; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-2); }
 .liked-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .liked-photo--empty { display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: var(--color-muted); }
