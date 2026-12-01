@@ -49,7 +49,8 @@ src/
 
 ## Telas
 
-Descobrir (`/`, `/agora`) · Partidas (`/partidas`, `/grupo`, `/disponibilidade`) · Comunidades (`/comunidades`, `/feed`,
+Landing (`/inicio`: quem abre `/` sem conta cai aqui; feita com GSAP, Three.js, Matter.js e Lenis, em
+`src/features/landing`) · Descobrir (`/`, `/agora`) · Partidas (`/partidas`, `/grupo`, `/disponibilidade`) · Comunidades (`/comunidades`, `/feed`,
 `/times`) · Matches (`/matches`, chat) · Perfil (`/perfil`, editar, integrações, privacidade) · `/jogador/:id` ·
 `/notificacoes` · `/plus`. Lista completa em [docs/FEATURES.md](docs/FEATURES.md).
 

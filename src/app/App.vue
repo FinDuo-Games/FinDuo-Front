@@ -33,7 +33,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shell" :class="{ 'shell--full': fullscreen }">
+  <div class="shell" :class="{ 'shell--full': fullscreen, 'shell--wide': route.meta.wide }">
     <RouterView v-slot="{ Component, route: r }">
       <Transition :css="false" @enter="page.enter" @leave="page.leave">
         <div :key="r.path" class="view" :data-route="String(r.name)">
@@ -79,6 +79,8 @@ onMounted(() => {
   .shell { box-shadow: 0 0 0 1px var(--color-line); }
 }
 .shell--full { padding-bottom: 0; }
+/* landing: largura toda, sem a moldura da coluna do app */
+.shell--wide { max-width: none; box-shadow: none !important; }
 .view { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
 /* barra de abas: uma pílula preta flutuando, sem borda, só com sombra */
