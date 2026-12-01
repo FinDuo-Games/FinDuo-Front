@@ -369,5 +369,5 @@ const otherMembers = computed(() => g.memberIds.filter((id) => id !== ME))
 .gc-time { font-size: 0.6875rem; color: var(--color-muted); }
 .gc-msg--me .gc-time { color: rgb(255 255 255 / 0.7); }
 .gc-composer { display: flex; gap: var(--space-xs); }
-.invite-link { font-family: ui-monospace, monospace; font-size: var(--text-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-surface-2); overflow-wrap: anywhere; }
+.invite-link { font-family: var(--font-mono); font-size: var(--text-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); background: var(--color-surface-2); overflow-wrap: anywhere; }
 </style>

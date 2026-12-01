@@ -177,8 +177,9 @@ const overlap = computed(() => (other.value ? weeklyOverlap(availabilityService.
 .status-link { display: flex; align-items: center; gap: var(--space-sm); color: inherit; text-decoration: none; grid-template-columns: none; }
 .days { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
 .day { gap: var(--space-xs); }
-.range { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: var(--space-xs); }
-.range .input { min-height: 2.5rem; }
+.range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-xs); }
+.range .field { min-width: 0; }
+.range .input { min-height: 2.5rem; min-width: 0; padding-inline: var(--space-sm); }
 .save-row { position: sticky; bottom: calc(var(--tabbar-space) + var(--space-xs)); z-index: 5; display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-sm); }
 .ex-icon { flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-surface-2); color: var(--color-warn); }
 </style>

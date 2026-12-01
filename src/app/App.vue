@@ -121,7 +121,8 @@ onMounted(() => {
 .tab:focus { outline: none; }
 .tab:focus-visible { outline: 2px solid var(--color-brand-2); outline-offset: -2px; }
 .tab-icon { position: relative; display: grid; }
-.badge {
+/* só a contagem da barra: a classe é global e não pode vazar pros selos de outras telas */
+.tabbar .badge {
   position: absolute; top: -4px; right: -10px;
   min-width: 18px; height: 18px; padding: 0 5px;
   display: grid; place-items: center;
