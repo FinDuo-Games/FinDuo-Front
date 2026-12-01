@@ -56,87 +56,92 @@ function leave() {
 <style scoped>
 .holo-wrap { perspective: 1000px; }
 .holo {
-  --paper: #efece5;
-  --ink: #121115;
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 7;
-  padding: 0.85rem;
+  padding: 0.7rem;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(0 0 0 / 0.08);
+  gap: 0.55rem;
+  background: #121016;
+  color: #fff;
+  font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transform-style: preserve-3d;
   transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
   overflow: hidden;
   user-select: none;
 }
+/* contorno roxo seguindo o canto cortado */
+.holo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: #7c3aed;
+  clip-path: polygon(evenodd, 0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 0, 2px 2px, 2px calc(100% - 22.8px), 22.8px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 22.8px, calc(100% - 22.8px) 2px, 2px 2px);
+}
 .holo--on { transition: transform 90ms linear; }
 
 .holo-head, .holo-role, .holo-stats dt {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.66rem;
-  color: #6b6760;
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: #9b6cff;
 }
-.holo-head { display: flex; justify-content: space-between; }
-.holo-head span:last-child { color: #7c3aed; }
+.holo-head { position: absolute; z-index: 1; top: 0.7rem; left: 0.7rem; right: 0.7rem; display: flex; justify-content: space-between; align-items: start; }
+.holo-head span { padding: 0.2rem 0.45rem; background: #09090b; color: #fff; }
+.holo-head span:last-child { background: #7c3aed; }
 
 .holo-art {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: 3px;
   overflow: hidden;
-  background: #b9a3f5;
+  background: #7c3aed;
 }
 .holo-art img {
   width: 100%; height: 100%;
   object-fit: cover;
   mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.1) brightness(1.05);
+  filter: grayscale(1) contrast(1.2) brightness(1.1);
 }
 
-.holo-info { display: grid; gap: 0.1rem; }
+.holo-info { display: grid; gap: 0.15rem; }
 .holo-name {
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-family: 'Anton', Impact, sans-serif;
   font-weight: 400;
-  font-size: clamp(1.9rem, 2.8vw, 2.3rem);
+  font-size: clamp(1.9rem, 2.8vw, 2.4rem);
   line-height: 0.95;
-  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 .holo-stats {
   margin: 0;
   display: grid; grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid rgb(18 17 21 / 0.15);
-  padding-top: 0.55rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  padding-top: 0.5rem;
 }
-.holo-stats div { display: grid; gap: 0.1rem; }
-.holo-stats div + div { padding-left: 0.6rem; border-left: 1px solid rgb(18 17 21 / 0.12); }
-.holo-stats dt { order: 2; }
-.holo-stats dd { margin: 0; font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.holo-stats div { display: grid; gap: 0.05rem; }
+.holo-stats div + div { padding-left: 0.6rem; border-left: 1px solid rgb(255 255 255 / 0.1); }
+.holo-stats dt { order: 2; color: #71717a; font-size: 0.62rem; }
+.holo-stats dd { margin: 0; font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
-/* brilho perolado: aparece de leve só quando o card inclina */
-.holo-sheen, .holo-glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
+/* brilho holográfico: aparece só quando o card inclina */
+.holo-sheen, .holo-glare { position: absolute; inset: 0; pointer-events: none; }
 .holo-sheen {
-  background: linear-gradient(115deg, transparent 20%, #d8c8ff 38%, #c7f0ff 50%, #ffe3f1 62%, transparent 80%);
+  background: linear-gradient(115deg, transparent 20%, #b794ff 38%, #7ee8ff 50%, #ff9bd2 62%, transparent 80%);
   background-size: 250% 250%;
   background-position: var(--mx) var(--my);
-  mix-blend-mode: soft-light;
+  mix-blend-mode: color-dodge;
   opacity: 0;
   transition: opacity 500ms;
 }
 .holo-glare {
-  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.4), transparent 50%);
+  background: radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / 0.35), transparent 50%);
   mix-blend-mode: overlay;
   opacity: 0;
   transition: opacity 500ms;
 }
-.holo--on .holo-sheen { opacity: 0.9; }
+.holo--on .holo-sheen { opacity: 0.35; }
 .holo--on .holo-glare { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {

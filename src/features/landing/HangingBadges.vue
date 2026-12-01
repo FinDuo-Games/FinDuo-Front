@@ -90,7 +90,7 @@ onBeforeUnmount(() => { io?.disconnect(); cancelAnimationFrame(raf) })
 <template>
   <div ref="root" class="line" @pointermove="pointer">
     <svg class="wire" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M -10 16 Q 500 160 1010 16" fill="none" stroke="#8a857c" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+      <path d="M -10 16 Q 500 160 1010 16" fill="none" stroke="#3f3f46" stroke-width="2" vector-effect="non-scaling-stroke" />
     </svg>
     <ul class="badges">
       <li
@@ -152,9 +152,8 @@ onBeforeUnmount(() => { io?.disconnect(); cancelAnimationFrame(raf) })
 /* arame e presilha */
 .clip {
   width: 10px; height: 34px;
-  border: 1.5px solid #8a857c;
+  border: 2px solid #3f3f46;
   border-bottom: 0;
-  border-radius: 5px 5px 0 0;
   margin-bottom: -2px;
 }
 .crach {
@@ -170,63 +169,63 @@ onBeforeUnmount(() => { io?.disconnect(); cancelAnimationFrame(raf) })
   font: inherit; color: inherit; text-align: left;
 }
 .crach--flipped { transform: rotateY(180deg); }
-.crach:focus-visible { outline: 1px solid #7c3aed; outline-offset: 5px; border-radius: 4px; }
+.crach:focus-visible { outline: 2px solid #7c3aed; outline-offset: 5px; }
 .face {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  padding: 0.65rem;
-  border-radius: 4px;
+  padding: 0.6rem;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
   backface-visibility: hidden;
-  box-shadow: 0 30px 50px -30px rgb(18 17 21 / 0.55), 0 0 0 1px rgb(18 17 21 / 0.08);
 }
-.face--front { background: #fbfaf7; color: #121115; }
+.face--front { background: #121016; color: #fff; }
 .face-top, .face-bottom, .role, .back-head small, .back-rows, .back-code {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.62rem;
+  font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 72%;
+  font-weight: 700;
+  font-size: 0.66rem;
+  text-transform: uppercase;
 }
-.face-top, .face-bottom { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; color: #8a857c; }
+.face-top, .face-bottom { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; color: #a1a1aa; }
 .face-top span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.face-top span:last-child { color: #7c3aed; flex: none; }
+.face-top span:last-child { flex: none; padding: 0.1rem 0.35rem; background: #7c3aed; color: #fff; }
 .portrait {
   flex: 1; min-height: 0;
   margin: 0.5rem 0;
-  border-radius: 2px;
   overflow: hidden;
-  background: #b9a3f5;
+  background: #7c3aed;
 }
-.portrait img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1) brightness(1.05); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.2) brightness(1.1); }
 .crach-tag {
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-family: 'Anton', Impact, sans-serif;
   font-weight: 400;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   line-height: 1;
-  letter-spacing: -0.015em;
+  text-transform: uppercase;
 }
-.role { color: #57534e; margin: 0.15rem 0 0.5rem; }
-.face-bottom { padding-top: 0.45rem; border-top: 1px solid rgb(18 17 21 / 0.1); }
-.face-bottom i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #7c3aed; }
+.role { color: #9b6cff; margin: 0.2rem 0 0.5rem; }
+.face-bottom { padding-top: 0.45rem; border-top: 1px solid rgb(255 255 255 / 0.12); }
+.face-bottom i { width: 0.5rem; height: 0.5rem; background: #c6ff3a; }
 
-/* verso: papel lilás, como crachá de evento */
+/* verso: roxo, como convite */
 .face--back {
   transform: rotateY(180deg);
-  background: #ddd6fe;
-  color: #1e1038;
+  background: #7c3aed;
+  color: #fff;
   justify-content: space-between;
 }
 .back-head { display: flex; gap: 0.55rem; align-items: center; }
-.back-head img { width: 2.2rem; height: 2.2rem; border-radius: 2px; object-fit: cover; filter: grayscale(1); }
+.back-head img { width: 2.2rem; height: 2.2rem; object-fit: cover; filter: grayscale(1); }
 .back-head span { display: grid; line-height: 1.1; }
-.back-head strong { font-family: 'Instrument Serif', 'Times New Roman', serif; font-weight: 400; font-size: 1.25rem; }
-.back-head small { color: #5b21b6; }
+.back-head strong { font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 1.3rem; text-transform: uppercase; }
+.back-head small { color: #09090b; }
 .back-rows { display: grid; gap: 0.35rem; }
 .back-rows span { display: flex; align-items: center; gap: 0.4rem; }
-.back-rows svg { color: #5b21b6; flex: none; }
+.back-rows svg { color: #09090b; flex: none; }
 .back-foot { display: flex; align-items: end; justify-content: space-between; gap: 0.4rem; }
-.qr { display: grid; grid-template-columns: repeat(9, 1fr); width: 3.3rem; aspect-ratio: 1; padding: 3px; background: #fbfaf7; border-radius: 2px; }
-.qr i.on { background: #1e1038; }
+.qr { display: grid; grid-template-columns: repeat(9, 1fr); width: 3.3rem; aspect-ratio: 1; padding: 3px; background: #fff; }
+.qr i.on { background: #09090b; }
 .back-code { display: grid; justify-items: end; gap: 0.1rem; font-variant-numeric: tabular-nums; }
-.back-code small { display: inline-flex; align-items: center; gap: 2px; color: #6d5a99; }
-
+.back-code small { display: inline-flex; align-items: center; gap: 2px; color: rgb(255 255 255 / 0.75); }
 @media (max-width: 47.99rem) {
   .line { height: 26rem; }
   .pivot { width: 6.9rem; }
@@ -235,6 +234,6 @@ onBeforeUnmount(() => { io?.disconnect(); cancelAnimationFrame(raf) })
   .pivot:nth-child(1) { left: 18% !important; top: 58px !important; }
   .pivot:nth-child(2) { left: 50% !important; top: 88px !important; }
   .pivot:nth-child(3) { left: 82% !important; top: 58px !important; }
-  .crach-tag { font-size: 1.15rem; }
+  .crach-tag { font-size: 1.2rem; }
 }
 </style>

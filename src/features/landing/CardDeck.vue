@@ -115,13 +115,13 @@ function cardStyle(depth: number) {
       </div>
     </div>
     <div class="deck-actions">
-      <button type="button" class="deck-btn deck-btn--pass" aria-label="Passar" @click="fling('pass')"><X :size="20" :stroke-width="1.6" /></button>
+      <button type="button" class="deck-btn deck-btn--pass" aria-label="Passar" @click="fling('pass')"><X :size="20" :stroke-width="2.4" /></button>
       <p class="deck-hint" aria-live="polite">
         <template v-if="last === 'like'">Curtiu. Se rolar de volta, vira match.</template>
         <template v-else-if="last === 'pass'">Passou. Próximo card.</template>
         <template v-else>Arrasta pro lado ou usa os botões</template>
       </p>
-      <button type="button" class="deck-btn deck-btn--like" aria-label="Curtir" @click="fling('like')"><Heart :size="20" :stroke-width="1.6" /></button>
+      <button type="button" class="deck-btn deck-btn--like" aria-label="Curtir" @click="fling('like')"><Heart :size="20" :stroke-width="2.4" /></button>
     </div>
   </div>
 </template>
@@ -138,36 +138,37 @@ function cardStyle(depth: number) {
 .deck-card--top:active { cursor: grabbing; }
 .stamp {
   position: absolute; top: 14%;
-  padding: 0.1rem 0.9rem 0.25rem;
-  border-radius: 999px;
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
-  font-style: italic;
-  font-size: 2.2rem;
-  line-height: 1;
+  padding: 0.15rem 0.8rem 0;
+  border: 3px solid currentColor;
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 2.6rem;
+  line-height: 1.05;
+  text-transform: uppercase;
   pointer-events: none;
 }
-.stamp--like { left: 8%; background: #7c3aed; color: #fff; rotate: -10deg; }
-.stamp--pass { right: 8%; background: #121115; color: #efece5; rotate: 10deg; }
+.stamp--like { left: 8%; background: #7c3aed; color: #fff; rotate: -12deg; }
+.stamp--pass { right: 8%; background: #fff; color: #09090b; rotate: 12deg; }
 
 .deck-actions { display: flex; align-items: center; gap: 1.2rem; }
 .deck-btn {
   display: grid; place-items: center;
-  width: 3.2rem; height: 3.2rem;
-  border: 1px solid rgb(236 235 230 / 0.2);
-  border-radius: 50%;
-  background: transparent;
-  color: #ecebe6;
+  width: 3.4rem; height: 3.4rem;
+  border: 0;
+  background: #1c1a22;
+  color: #f4f4f5;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   cursor: pointer;
-  transition: background-color 250ms, border-color 250ms, transform 250ms var(--ease-out);
+  transition: background-color 200ms, color 200ms, transform 200ms;
 }
-.deck-btn:hover { border-color: rgb(236 235 230 / 0.5); }
+.deck-btn:hover { background: #fff; color: #09090b; }
 .deck-btn:active { transform: scale(0.94); }
-.deck-btn--like { background: #7c3aed; border-color: #7c3aed; color: #fff; }
-.deck-btn--like:hover { background: #6d28d9; border-color: #6d28d9; }
+.deck-btn--like { background: #7c3aed; color: #fff; }
+.deck-btn--like:hover { background: #fff; color: #7c3aed; }
 .deck-hint {
   width: min(14rem, 38vw); text-align: center;
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
-  font-size: 0.7rem;
-  color: #6f6d68;
-}
-</style>
+  font-stretch: 72%;
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}</style>
