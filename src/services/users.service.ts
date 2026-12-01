@@ -6,6 +6,7 @@ import type { UsersService } from '@/services/contracts'
 import { CARDS } from '@/mocks/cards'
 import { CARD_OF_USER, USERS, USER_BY_ID } from '@/mocks/users'
 import { db } from '@/services/local/db'
+import { ensureUser, isRemoteId, remoteUsers } from '@/services/remote/sync'
 
 const PRESENCE_ORDER: Presence[] = ['procurando', 'online', 'em-partida', 'ausente', 'indisponivel']
 
@@ -14,9 +15,14 @@ export const cardById = (id: string): Card | undefined => CARDS.find((c) => c.id
 
 export function nameOf(id: UserId): string {
   if (id === ME) return db.me.tag || 'Você'
+  if (isRemoteId(id)) {
+    void ensureUser(id)
+    return remoteUsers[id]?.username ?? 'Jogador'
+  }
   return userOf(id)?.tag ?? 'Jogador'
 }
 export function photoOf(id: UserId): string | undefined {
+  if (isRemoteId(id)) return remoteUsers[id]?.avatarUrl ?? undefined
   return id === ME ? db.me.photo : userOf(id)?.photo
 }
 
