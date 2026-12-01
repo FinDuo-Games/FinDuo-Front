@@ -10,6 +10,7 @@ import { privacyService } from '@/services/privacy.service'
 import { hasApi, HttpError } from '@/services/http'
 import { flush, remoteSignIn, remoteSignOut, startSync } from '@/services/remote/sync'
 import { deleteRemoteAccount } from '@/services/remote/players'
+import { disablePush } from '@/services/remote/push'
 
 export class AuthError extends Error {}
 
@@ -59,7 +60,8 @@ export const authService = {
   signIn,
   signOut() {
     if (hasApi) {
-      void flush().finally(remoteSignOut)
+      /* this device stops getting pushes for the account that is leaving */
+      void disablePush(true).then(flush).finally(remoteSignOut)
     }
     db.account = null
   },
