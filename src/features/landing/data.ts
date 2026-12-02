@@ -26,11 +26,11 @@ export interface LandingPlayer {
 const pl = (id: string, d: Omit<LandingPlayer, 'id' | 'photo'>): LandingPlayer => ({ id, photo: photoFor(id), ...d })
 
 export const PLAYERS: LandingPlayer[] = [
-  pl('u1', { tag: 'nyx.wav', game: 'valorant', gameName: 'Valorant', rank: 'Diamante', role: 'Controlador', rep: '4,9', compat: 94, streak: 21, region: 'São Paulo', hours: 'Noite e madrugada', mic: true, tint: '#c4b5fd' }),
-  pl('u5', { tag: 'lu_frag', game: 'cs2', gameName: 'CS2', rank: 'Supremo', role: 'AWP', rep: '4,8', compat: 88, streak: 34, region: 'Curitiba', hours: 'Noite e fim de semana', mic: true, tint: '#fde68a' }),
-  pl('u2', { tag: 'kaiozin', game: 'lol', gameName: 'League of Legends', rank: 'Esmeralda', role: 'Jungle', rep: '4,7', compat: 91, streak: 12, region: 'Rio de Janeiro', hours: 'Noite', mic: true, tint: '#86efac' }),
-  pl('u3', { tag: 'brisa', game: 'fortnite', gameName: 'Fortnite', rank: 'Elite', role: 'Construtor', rep: '5,0', compat: 97, streak: 8, region: 'Recife', hours: 'Tarde e noite', mic: false, tint: '#fda4af' }),
-  pl('u4', { tag: 'tchelo', game: 'apex', gameName: 'Apex Legends', rank: 'Platina', role: 'Suporte', rep: '4,6', compat: 83, streak: 17, region: 'Belo Horizonte', hours: 'Madrugada', mic: true, tint: '#93c5fd' }),
+  pl('u1', { tag: 'nyx.wav', game: 'valorant', gameName: 'Valorant', rank: 'Diamante', role: 'Controlador', rep: '4,9', compat: 94, streak: 21, region: 'São Paulo', hours: 'Noite e madrugada', mic: true, tint: '#d4d4d8' }),
+  pl('u5', { tag: 'lu_frag', game: 'cs2', gameName: 'CS2', rank: 'Supremo', role: 'AWP', rep: '4,8', compat: 88, streak: 34, region: 'Curitiba', hours: 'Noite e fim de semana', mic: true, tint: '#a1a1aa' }),
+  pl('u2', { tag: 'kaiozin', game: 'lol', gameName: 'League of Legends', rank: 'Esmeralda', role: 'Jungle', rep: '4,7', compat: 91, streak: 12, region: 'Rio de Janeiro', hours: 'Noite', mic: true, tint: '#a6ff00' }),
+  pl('u3', { tag: 'brisa', game: 'fortnite', gameName: 'Fortnite', rank: 'Elite', role: 'Construtor', rep: '5,0', compat: 97, streak: 8, region: 'Recife', hours: 'Tarde e noite', mic: false, tint: '#e4e4e7' }),
+  pl('u4', { tag: 'tchelo', game: 'apex', gameName: 'Apex Legends', rank: 'Platina', role: 'Suporte', rep: '4,6', compat: 83, streak: 17, region: 'Belo Horizonte', hours: 'Madrugada', mic: true, tint: '#71717a' }),
 ]
 
 export const GAME_COVERS = ['valorant', 'cs2', 'lol', 'fortnite', 'apex', 'r6', 'rocket', 'warzone'] as const

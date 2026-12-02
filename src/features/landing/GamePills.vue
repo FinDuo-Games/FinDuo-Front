@@ -166,17 +166,17 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 /* jogos em branco; funções e modos alternam entre preto, lilás, verde-limão e roxo escuro em letra de pôster */
-.pill--white { background: #fff; color: #09090b; }
+.pill--white { background: #fff; color: #0a0a0a; }
 .pill--yellow {
-  background: #c6ff3a; color: #09090b;
-  font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-stretch: normal;
+  background: #a6ff00; color: #0a0a0a;
+  font-family: 'Archivo Variable', sans-serif; font-weight: 800; font-stretch: 125%;
   font-size: clamp(1.3rem, 2.3vw, 1.85rem);
 }
-.pill--green { background: #c4b5fd; color: #09090b; }
-.pill--pink { background: #09090b; color: #fff; }
+.pill--green { background: #d4d4d8; color: #0a0a0a; }
+.pill--pink { background: #0a0a0a; color: #fff; }
 .pill--black {
-  background: #2e1065; color: #c6ff3a;
-  font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-stretch: normal;
+  background: #1c1c1c; color: #a6ff00;
+  font-family: 'Archivo Variable', sans-serif; font-weight: 800; font-stretch: 125%;
   font-size: clamp(1.3rem, 2.3vw, 1.85rem);
 }
 @media (pointer: coarse) {

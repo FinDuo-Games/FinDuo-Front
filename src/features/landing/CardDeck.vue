@@ -140,30 +140,30 @@ function cardStyle(depth: number) {
   position: absolute; top: 14%;
   padding: 0.15rem 0.8rem 0;
   border: 3px solid currentColor;
-  font-family: 'Anton', Impact, sans-serif;
+  font-family: 'Archivo Variable', sans-serif; font-stretch: 125%; font-weight: 800;
   font-size: 2.6rem;
   line-height: 1.05;
   text-transform: uppercase;
   pointer-events: none;
 }
-.stamp--like { left: 8%; background: #7c3aed; color: #fff; rotate: -12deg; }
-.stamp--pass { right: 8%; background: #fff; color: #09090b; rotate: 12deg; }
+.stamp--like { left: 8%; background: #a6ff00; color: #0a0a0a; rotate: -12deg; }
+.stamp--pass { right: 8%; background: #fff; color: #0a0a0a; rotate: 12deg; }
 
 .deck-actions { display: flex; align-items: center; gap: 1.2rem; }
 .deck-btn {
   display: grid; place-items: center;
   width: 3.4rem; height: 3.4rem;
   border: 0;
-  background: #1c1a22;
+  background: #1a1a1a;
   color: #f4f4f5;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   cursor: pointer;
   transition: background-color 200ms, color 200ms, transform 200ms;
 }
-.deck-btn:hover { background: #fff; color: #09090b; }
+.deck-btn:hover { background: #fff; color: #0a0a0a; }
 .deck-btn:active { transform: scale(0.94); }
-.deck-btn--like { background: #7c3aed; color: #fff; }
-.deck-btn--like:hover { background: #fff; color: #7c3aed; }
+.deck-btn--like { background: #a6ff00; color: #0a0a0a; }
+.deck-btn--like:hover { background: #fff; color: #0a0a0a; }
 .deck-hint {
   width: min(14rem, 38vw); text-align: center;
   font-stretch: 72%;

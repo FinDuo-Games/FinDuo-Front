@@ -16,10 +16,10 @@ export interface Hero3D {
   dispose(): void
 }
 
-const BG = 0x09090b
-const BRAND = new THREE.Color('#8b5cf6')
-const LILAC = new THREE.Color('#c4b5fd')
-const DISPLAY = '"Anton", Impact, sans-serif'
+const BG = 0x0a0a0a
+const BRAND = new THREE.Color('#a6ff00')
+const LILAC = new THREE.Color('#d4d4d8')
+const DISPLAY = '"Archivo Variable", system-ui, sans-serif'
 const SANS = '"Archivo Variable", system-ui, sans-serif'
 
 /* ---------- texturas desenhadas em canvas ---------- */
@@ -69,13 +69,13 @@ function condensed(g: CanvasRenderingContext2D) {
 }
 
 /** Espera as fontes da landing antes de desenhar, senão o canvas usa a fonte reserva. */
-const fontsReady = () => Promise.all([`120px ${DISPLAY}`, `700 22px ${SANS}`].map((f) => document.fonts.load(f))).catch(() => [])
+const fontsReady = () => Promise.all([`800 120px ${DISPLAY}`, `700 22px ${SANS}`].map((f) => document.fonts.load(f))).catch(() => [])
 
 /** Encolhe o texto até caber na largura. */
 function fit(g: CanvasRenderingContext2D, text: string, max: number, size: number, font: string) {
   let s = size
-  g.font = `${s}px ${font}`
-  while (g.measureText(text).width > max && s > 20) { s -= 4; g.font = `${s}px ${font}` }
+  g.font = `800 ${s}px ${font}`
+  while (g.measureText(text).width > max && s > 20) { s -= 4; g.font = `800 ${s}px ${font}` }
 }
 
 async function cardFront(c: RingCard) {
@@ -85,14 +85,14 @@ async function cardFront(c: RingCard) {
   cv.height = H
   const g = cv.getContext('2d')!
   cutRect(g, 0, 0, W, H, CUT)
-  g.fillStyle = '#121016'
+  g.fillStyle = '#111111'
   g.fill()
   g.save()
   g.clip()
 
-  /* arte: capa do jogo em duotone roxo */
+  /* arte: capa do jogo em cinza */
   const ax = 22, ay = 22, aw = W - 44, ah = 430
-  g.fillStyle = '#2e1065'
+  g.fillStyle = '#1c1c1c'
   g.fillRect(ax, ay, aw, ah)
   const cover = await loadImage(`/games/${c.game}.jpg`)
   if (cover) {
@@ -106,7 +106,7 @@ async function cardFront(c: RingCard) {
     g.drawImage(cover, ax + (aw - iw) / 2, ay + (ah - ih) / 2, iw, ih)
     g.filter = 'none'
     g.globalCompositeOperation = 'multiply'
-    g.fillStyle = '#7c3aed'
+    g.fillStyle = '#d4d4d8'
     g.fillRect(ax, ay, aw, ah)
     g.globalCompositeOperation = 'source-over'
     g.restore()
@@ -116,7 +116,7 @@ async function cardFront(c: RingCard) {
   g.font = `800 24px ${SANS}`
   const rank = c.rank.toUpperCase()
   const rw = g.measureText(rank).width + 28
-  g.fillStyle = '#09090b'
+  g.fillStyle = '#0a0a0a'
   g.fillRect(ax, ay, rw, 44)
   g.fillStyle = '#ffffff'
   g.textBaseline = 'middle'
@@ -129,7 +129,7 @@ async function cardFront(c: RingCard) {
   g.fillText(c.tag.toUpperCase(), 24, 560)
   condensed(g)
   g.font = `700 22px ${SANS}`
-  g.fillStyle = '#9b6cff'
+  g.fillStyle = '#d4d4d8'
   g.fillText(`${GAME_NAMES[c.game].toUpperCase()}  /  ${c.role.toUpperCase()}`, 26, 598)
 
   /* números */
@@ -138,8 +138,8 @@ async function cardFront(c: RingCard) {
   const stats: [string, string][] = [[c.rep, 'REPUTAÇÃO'], [`${c.compat}%`, 'COMBINA'], ['ON', 'STATUS']]
   stats.forEach(([v, l], k) => {
     const x = 26 + k * ((W - 52) / 3)
-    g.fillStyle = k === 2 ? '#c6ff3a' : '#ffffff'
-    g.font = `44px ${DISPLAY}`
+    g.fillStyle = k === 2 ? '#a6ff00' : '#ffffff'
+    g.font = `800 40px ${DISPLAY}`
     g.fillText(v, x, 674)
     condensed(g)
     g.fillStyle = '#71717a'
@@ -149,7 +149,7 @@ async function cardFront(c: RingCard) {
   g.restore()
   /* contorno roxo fino: o bloom transforma em neon */
   cutRect(g, 2, 2, W - 4, H - 4, CUT - 1)
-  g.strokeStyle = '#7c3aed'
+  g.strokeStyle = '#a6ff00'
   g.lineWidth = 4
   g.stroke()
   const t = new THREE.CanvasTexture(cv)
@@ -165,22 +165,22 @@ async function cardBack() {
   cv.height = H
   const g = cv.getContext('2d')!
   cutRect(g, 0, 0, W, H, CUT)
-  g.fillStyle = '#7c3aed'
+  g.fillStyle = '#d4d4d8'
   g.fill()
   g.save()
   g.clip()
   /* marca: dois cards tortos com canto cortado */
   g.translate(W / 2, H / 2 - 70)
-  g.save(); g.rotate(-0.18); g.fillStyle = '#2e1065'; cutRect(g, -120, -120, 150, 200, 34); g.fill(); g.restore()
-  g.save(); g.rotate(0.14); g.fillStyle = '#ffffff'; cutRect(g, -30, -140, 150, 200, 34); g.fill(); g.restore()
+  g.save(); g.rotate(-0.18); g.fillStyle = '#1c1c1c'; cutRect(g, -120, -120, 150, 200, 34); g.fill(); g.restore()
+  g.save(); g.rotate(0.14); g.fillStyle = '#a6ff00'; cutRect(g, -30, -140, 150, 200, 34); g.fill(); g.restore()
   g.setTransform(1, 0, 0, 1, 0, 0)
-  g.fillStyle = '#ffffff'
+  g.fillStyle = '#0a0a0a'
   g.textAlign = 'center'
-  g.font = `150px ${DISPLAY}`
+  fit(g, 'BORA?', W - 60, 130, DISPLAY)
   g.fillText('BORA?', W / 2, H - 110)
   condensed(g)
   g.font = `800 24px ${SANS}`
-  g.fillStyle = '#09090b'
+  g.fillStyle = '#0a0a0a'
   g.fillText('FINDUO  /  CONVITE', W / 2, H - 62)
   g.restore()
   const t = new THREE.CanvasTexture(cv)
@@ -240,13 +240,13 @@ export function createHero3D(canvas: HTMLCanvasElement, opts: { reduced: boolean
   world.add(globe)
   const shellGeo = keep(new THREE.BufferGeometry())
   shellGeo.setAttribute('position', new THREE.BufferAttribute(fibonacci(2600, R), 3))
-  globe.add(new THREE.Points(shellGeo, keep(new THREE.PointsMaterial({ size: 0.04, map: dotTex, color: BRAND, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }))))
+  globe.add(new THREE.Points(shellGeo, keep(new THREE.PointsMaterial({ size: 0.04, map: dotTex, color: LILAC, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }))))
   const players = Array.from({ length: 36 }, () => onSphere(R * 1.012))
   globe.add(new THREE.Points(
     keep(new THREE.BufferGeometry().setFromPoints(players)),
     keep(new THREE.PointsMaterial({ size: 0.1, map: dotTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
   ))
-  const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color: BRAND, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })))
+  const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color: BRAND, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending })))
   halo.scale.setScalar(R * 4.4)
   world.add(halo)
 

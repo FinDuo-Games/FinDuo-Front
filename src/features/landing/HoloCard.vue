@@ -63,7 +63,7 @@ function leave() {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  background: #121016;
+  background: #111111;
   color: #fff;
   font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
@@ -73,10 +73,10 @@ function leave() {
   overflow: hidden;
   user-select: none;
 }
-/* contorno roxo seguindo o canto cortado */
+/* contorno verde seguindo o canto cortado */
 .holo::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: #7c3aed;
+  background: #a6ff00;
   clip-path: polygon(evenodd, 0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px), 0 0, 2px 2px, 2px calc(100% - 22.8px), 22.8px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 22.8px, calc(100% - 22.8px) 2px, 2px 2px);
 }
 .holo--on { transition: transform 90ms linear; }
@@ -86,18 +86,18 @@ function leave() {
   font-weight: 800;
   font-size: 0.7rem;
   text-transform: uppercase;
-  color: #9b6cff;
+  color: #d4d4d8;
 }
 .holo-head { position: absolute; z-index: 1; top: 0.7rem; left: 0.7rem; right: 0.7rem; display: flex; justify-content: space-between; align-items: start; }
-.holo-head span { padding: 0.2rem 0.45rem; background: #09090b; color: #fff; }
-.holo-head span:last-child { background: #7c3aed; }
+.holo-head span { padding: 0.2rem 0.45rem; background: #0a0a0a; color: #fff; }
+.holo-head span:last-child { background: #a6ff00; color: #0a0a0a; }
 
 .holo-art {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #7c3aed;
+  background: #d4d4d8;
 }
 .holo-art img {
   width: 100%; height: 100%;
@@ -108,7 +108,7 @@ function leave() {
 
 .holo-info { display: grid; gap: 0.15rem; }
 .holo-name {
-  font-family: 'Anton', Impact, sans-serif;
+  font-family: 'Archivo Variable', sans-serif; font-stretch: 125%; font-weight: 800;
   font-weight: 400;
   font-size: clamp(1.9rem, 2.8vw, 2.4rem);
   line-height: 0.95;
@@ -123,12 +123,12 @@ function leave() {
 .holo-stats div { display: grid; gap: 0.05rem; }
 .holo-stats div + div { padding-left: 0.6rem; border-left: 1px solid rgb(255 255 255 / 0.1); }
 .holo-stats dt { order: 2; color: #71717a; font-size: 0.62rem; }
-.holo-stats dd { margin: 0; font-family: 'Anton', Impact, sans-serif; font-size: 1.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.holo-stats dd { margin: 0; font-family: 'Archivo Variable', sans-serif; font-stretch: 125%; font-weight: 800; font-size: 1.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
 /* brilho holográfico: aparece só quando o card inclina */
 .holo-sheen, .holo-glare { position: absolute; inset: 0; pointer-events: none; }
 .holo-sheen {
-  background: linear-gradient(115deg, transparent 20%, #b794ff 38%, #7ee8ff 50%, #ff9bd2 62%, transparent 80%);
+  background: linear-gradient(115deg, transparent 20%, #d4d4d8 38%, #a6ff00 50%, #ffffff 62%, transparent 80%);
   background-size: 250% 250%;
   background-position: var(--mx) var(--my);
   mix-blend-mode: color-dodge;
