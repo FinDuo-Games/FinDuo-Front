@@ -199,7 +199,7 @@ const host = (url?: string) => {
       <li class="intro">
         <Avatar :name="peer.name" :photo="peer.photo" :size="72" />
         <span>{{ conv.kind === 'match' ? 'Vocês deram match. Combinem horário e jogo.' : `Conversa direta com ${peer.name}.` }}</span>
-        <span v-if="chat.simulations" class="demo-tag">respostas deste jogador são simuladas</span>
+        <span v-if="chat.simulations && !conv.remoteMatchId" class="demo-tag">respostas deste jogador são simuladas</span>
       </li>
       <TransitionGroup :css="false" @enter="msgEnter">
         <li v-for="m in conv.messages" :key="m.id" class="msg" :class="m.from === ME ? 'msg--me' : 'msg--them'">
@@ -311,7 +311,7 @@ const host = (url?: string) => {
 .msg-from { font-size: var(--text-xs); font-weight: 700; color: var(--color-brand-2); padding-inline: var(--space-2xs); }
 .bubble { padding: var(--space-xs) var(--space-md); border-radius: var(--radius-lg); overflow-wrap: anywhere; line-height: 1.4; color: inherit; text-decoration: none; }
 .msg--them .bubble { background: var(--color-surface-2); border-bottom-left-radius: 6px; }
-.msg--me .bubble { background: var(--gradient-brand); color: #fff; border-bottom-right-radius: 6px; }
+.msg--me .bubble { background: var(--gradient-brand); color: var(--color-on-brand); border-bottom-right-radius: 6px; }
 .bubble--media { padding: 4px; display: grid; gap: 4px; }
 .img { display: block; width: min(60vw, 15rem); aspect-ratio: 4 / 3; border-radius: calc(var(--radius-lg) - 4px); overflow: hidden; background: rgb(0 0 0 / 0.2); }
 .cap { padding: 0 var(--space-xs) var(--space-2xs); }
@@ -341,7 +341,7 @@ const host = (url?: string) => {
 .composer-input { flex: 1; min-width: 0; min-height: var(--control-h); padding: 0 var(--space-md); border: 1px solid var(--color-line-strong); border-radius: var(--radius-btn); background: var(--color-surface); color: var(--color-text); }
 .composer-input:focus-visible { outline: none; border-color: var(--color-focus); }
 .composer-input::placeholder { color: var(--color-muted); }
-.send { flex: none; width: var(--control-h); height: var(--control-h); display: grid; place-items: center; border: 0; border-radius: var(--radius-btn); background: var(--gradient-brand); color: #fff; cursor: pointer; transition: transform var(--dur-micro) var(--ease-spring), opacity var(--dur-micro); }
+.send { flex: none; width: var(--control-h); height: var(--control-h); display: grid; place-items: center; border: 0; border-radius: var(--radius-btn); background: var(--gradient-brand); color: var(--color-on-brand); cursor: pointer; transition: transform var(--dur-micro) var(--ease-spring), opacity var(--dur-micro); }
 .send:active:not(:disabled) { transform: scale(0.9); }
 .send:disabled { background: var(--color-surface-2); color: var(--color-muted); cursor: not-allowed; }
 .attach-item { width: 100%; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }

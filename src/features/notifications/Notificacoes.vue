@@ -8,6 +8,8 @@ import EmptyState from '@/shared/components/EmptyState.vue'
 import NotificationItem from '@/shared/components/NotificationItem.vue'
 import Sheet from '@/shared/components/Sheet.vue'
 import Toggle from '@/shared/components/Toggle.vue'
+import { hasApi } from '@/services/http'
+import { disablePush, enablePush, pushState } from '@/services/remote/push'
 import { NOTIF_CATEGORIES, type AppNotification, type NotifCategory } from '@/domain/types'
 import { useNotifications } from '@/stores/notifications'
 import { clock } from '@/services/local/simulator'
@@ -81,14 +83,23 @@ const load = simulatedLoad()
         v-for="c in NOTIF_CATEGORIES" :key="c" :model-value="notifs.prefs[c]" :label="LABEL[c]"
         @update:model-value="(v: boolean) => notifs.setPref(c, v)"
       />
-      <p class="hint">Push no celular chega com o servidor. Por enquanto as notificações ficam neste aparelho.</p>
+      <template v-if="hasApi">
+        <Toggle
+          :model-value="pushState.enabled" label="Push neste aparelho"
+          description="Avisa de matches e mensagens com o app fechado. As escolhas acima também valem pro push."
+          :disabled="pushState.busy || !pushState.supported"
+          @update:model-value="(v: boolean) => (v ? enablePush() : disablePush())"
+        />
+        <p v-if="pushState.error" class="hint" role="alert">{{ pushState.error }}</p>
+      </template>
+      <p v-else class="hint">Push no celular chega com o servidor. Por enquanto as notificações ficam neste aparelho.</p>
     </div>
   </Sheet>
 </template>
 
 <style scoped>
 .chip { display: inline-flex; align-items: center; gap: 6px; }
-.chip-count { min-width: 1.2rem; height: 1.2rem; padding: 0 5px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: #fff; font-size: 0.6875rem; font-weight: 700; }
+.chip-count { min-width: 1.2rem; height: 1.2rem; padding: 0 5px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: var(--color-on-brand); font-size: 0.6875rem; font-weight: 700; }
 .chip[aria-pressed='true'] .chip-count { background: var(--color-bg); color: var(--color-text); }
 .clear { justify-self: center; }
 </style>

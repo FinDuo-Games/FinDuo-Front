@@ -195,6 +195,8 @@ export interface Conversation {
   at: number
   unread: number
   messages: ChatMessage[]
+  /** Match id on the server, for conversations with real players. */
+  remoteMatchId?: string
 }
 
 /* ---------------- grupo (lobby) ---------------- */

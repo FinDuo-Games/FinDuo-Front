@@ -95,29 +95,53 @@ onMounted(() => {
   padding: 5px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  background: #000;
+  gap: 4px;
+  /* pílula neumórfica: superfície elevada com luz em cima e sombra embaixo */
+  background: linear-gradient(180deg, #1a1e27, #12151c);
   border: 0;
-  border-radius: calc(var(--radius-btn) + 6px);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 -2px 6px rgb(0 0 0 / 0.45);
 }
 .tab {
+  position: relative;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 1px;
   min-width: 0;
-  border-radius: var(--radius-btn);
-  color: #8a8a94;
+  border-radius: var(--radius-full);
+  color: #7d8494;
   text-decoration: none;
   font-size: 0.625rem;
   font-weight: 500;
-  transition: color var(--dur-micro), background-color var(--dur-short) var(--ease-out);
+  transition: color var(--dur-micro), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.59rem; letter-spacing: -0.01em; }
 .tab:hover { color: #e4e4e7; }
-.tab[aria-current="page"] { color: #fff; font-weight: 700; background: color-mix(in srgb, var(--color-brand) 28%, transparent); }
-.tab[aria-current="page"] .tab-icon { color: var(--color-brand-2); }
+/* aba ativa: bolha elevada com brilho do destaque e ponto embaixo */
+.tab[aria-current="page"] {
+  color: var(--color-brand-2);
+  font-weight: 700;
+  background: linear-gradient(180deg, #222734, #171b24);
+  box-shadow:
+    0 6px 14px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 18px color-mix(in srgb, var(--color-brand) 28%, transparent);
+}
+.tab[aria-current="page"] .tab-icon { color: var(--color-brand); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-brand) 70%, transparent)); }
+.tab[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 6px var(--color-brand);
+}
 .tab:focus { outline: none; }
 .tab:focus-visible { outline: 2px solid var(--color-brand-2); outline-offset: -2px; }
 .tab-icon { position: relative; display: grid; }
@@ -127,7 +151,7 @@ onMounted(() => {
   min-width: 18px; height: 18px; padding: 0 5px;
   display: grid; place-items: center;
   border-radius: var(--radius-full);
-  background: var(--color-brand); color: #fff;
+  background: var(--color-brand); color: var(--color-on-brand);
   box-shadow: 0 0 0 2px #000;
   font-size: 0.6875rem; font-weight: 700; line-height: 1;
 }

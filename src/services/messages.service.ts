@@ -11,6 +11,8 @@ import { db } from '@/services/local/db'
 import { clock, onSim, pending, schedule } from '@/services/local/simulator'
 import { notify } from '@/services/notifications.service'
 import { cardById, isBlocked, isMatched, nameOf, photoOf, presenceOf, userOf } from '@/services/users.service'
+import { hooks as remoteHooks, markRemoteRead, sendRemote } from '@/services/remote/players'
+import { isRemoteId } from '@/services/remote/sync'
 
 /** Conversa aberta na tela agora (mensagem que chega nela já entra como lida). */
 export const chatView = reactive({ active: null as string | null })
@@ -115,6 +117,13 @@ export function send(convId: string, input: SendInput, now = Date.now()): Result
   if (text.length > 500) return fail('Use até 500 caracteres.')
   if (kind === 'image' && !input.mediaId) return fail('Imagem não encontrada.')
   if (kind === 'text' && URL_RE.test(text)) kind = 'link'
+  if (c.remoteMatchId) {
+    if (kind === 'image') return fail('Imagens ainda não vão para jogadores reais.')
+    const rmsg: ChatMessage = { id: uid('m'), from: ME, kind, text, at: now, status: 'enviando', ref: input.ref ?? (kind === 'link' ? text.match(URL_RE)?.[0] : undefined) }
+    push(c, rmsg)
+    void sendRemote(c, rmsg)
+    return ok(rmsg)
+  }
   const msg: ChatMessage = { id: uid('m'), from: ME, kind, text, at: now, status: 'enviando', mediaId: input.mediaId, ref: input.ref ?? (kind === 'link' ? text.match(URL_RE)?.[0] : undefined) }
   push(c, msg)
   /* "enviada" = gravada localmente; entregue e lida dependem do outro lado (simulado) */
@@ -136,6 +145,10 @@ export function startDm(userId: UserId, now = Date.now()): Result<string> {
   const u = userOf(userId)
   if (!u) return fail('Jogador não encontrado.')
   if (isBlocked(userId)) return fail('Você bloqueou esse jogador.')
+  if (isRemoteId(userId)) {
+    const real = db.conversations.find((c) => c.remoteMatchId && c.peerId === userId)
+    return real ? ok(real.id) : fail(`Dê match com ${u.tag} pra conversar.`)
+  }
   const matchCard = db.conversations.find((c) => c.kind === 'match' && cardById(c.peerId)?.members.some((m) => m.id === userId))
   if (matchCard) return ok(matchCard.id)
   if (u.acceptsMessages === 'matches' && !isMatched(userId)) return fail(`${u.tag} só aceita mensagens de matches.`)
@@ -153,6 +166,7 @@ export const messagesService = {
   markRead(convId: string) {
     const c = conversationOf(convId)
     if (c) c.unread = 0
+    if (c?.remoteMatchId) markRemoteRead(c)
   },
   isTyping: (convId: string) => pending('msg-reply', (p) => p.convId === convId).some((j) => j.due - clock.now <= 2200),
   unreadTotal: () => db.conversations.filter((c) => !blockedConv(c)).reduce((n, c) => n + c.unread, 0),
@@ -162,3 +176,13 @@ export const messagesService = {
     if (m) m.reported = true
   },
 } satisfies MessagesService
+
+/* real players: match opened and incoming messages */
+remoteHooks.onMatch = (userId, now) => {
+  notify('matches', 'Deu match!', `${nameOf(userId)} também quer jogar com você.`, { link: `/matches/${userId}`, actorId: userId, now })
+}
+remoteHooks.onMessage = (c, msg) => {
+  if (chatView.active === c.id) return
+  c.unread += 1
+  notify('mensagens', nameOf(msg.from), msg.text, { link: `/matches/${c.id}`, actorId: msg.from, now: msg.at })
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasApi } from '@/services/http'
 import { ref, watch } from 'vue'
 import { ShieldAlert } from 'lucide-vue-next'
 import Sheet from '@/shared/components/Sheet.vue'
@@ -15,7 +16,7 @@ const details = ref('')
 watch(() => props.open, (o) => { if (o) { reason.value = ''; details.value = '' } })
 
 function send() {
-  if (feedback(privacyService.report(props.target, props.targetId, reason.value, details.value, props.context), 'Denúncia registrada neste aparelho.')) {
+  if (feedback(privacyService.report(props.target, props.targetId, reason.value, details.value, props.context), hasApi ? 'Denúncia enviada pra moderação.' : 'Denúncia registrada neste aparelho.')) {
     emit('sent')
     emit('close')
   }

@@ -45,7 +45,7 @@ const emit = defineEmits<{ open: []; remove: [] }>()
 .notif-main:hover { background: var(--color-surface); }
 .notif-icon { position: relative; flex: none; }
 .notif-glyph { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--color-surface-2); color: var(--color-brand-2); }
-.notif-cat { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--color-brand); color: #fff; box-shadow: 0 0 0 2px var(--color-bg); }
+.notif-cat { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--color-brand); color: var(--color-on-brand); box-shadow: 0 0 0 2px var(--color-bg); }
 .notif-title { font-weight: 600; font-size: var(--text-sm); }
 .notif-body { color: var(--color-text-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .notif-when { display: flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: var(--text-xs); }

@@ -273,7 +273,7 @@ legend { padding: 0; margin-bottom: var(--space-xs); }
 .photo-btn {
   position: absolute; right: -2px; bottom: -2px;
   width: 2.25rem; height: 2.25rem; display: grid; place-items: center;
-  border-radius: var(--radius-btn); background: var(--gradient-brand); color: #fff;
+  border-radius: var(--radius-btn); background: var(--gradient-brand); color: var(--color-on-brand);
   box-shadow: 0 0 0 3px var(--color-surface); cursor: pointer;
 }
 .photo-btn:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }

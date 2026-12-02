@@ -28,6 +28,7 @@ const TAB_GROUPS = [PARTY_TABS, SOCIAL_TABS].map((g) => g.map((t) => t.name))
 
 export const routes: RouteRecordRaw[] = [
   r('/inicio', 'landing', () => import('@/features/landing/Landing.vue'), { public: true, full: true, wide: true }),
+  r('/hub', 'hub', () => import('@/features/hub/Hub.vue'), { public: true, full: true, wide: true }),
   r('/entrar', 'entrar', () => import('@/features/auth/Entrar.vue'), { public: true, full: true }),
   r('/bem-vindo', 'onboarding', () => import('@/features/onboarding/Onboarding.vue'), { full: true }),
 
@@ -47,6 +48,8 @@ export const routes: RouteRecordRaw[] = [
   r('/comunidades/nova', 'comunidade-nova', () => import('@/features/communities/ComunidadeForm.vue'), { section: 'comunidades', order: 2.5, full: true }),
   r('/comunidades/:id', 'comunidade', () => import('@/features/communities/Comunidade.vue'), { section: 'comunidades', order: 2.6 }, true),
   r('/comunidades/:id/editar', 'comunidade-editar', () => import('@/features/communities/ComunidadeForm.vue'), { section: 'comunidades', order: 2.7, full: true }, true),
+  r('/ofertas', 'ofertas', () => import('@/features/deals/Ofertas.vue'), { section: 'comunidades', order: 2.3 }),
+  r('/ofertas/jogo/:id', 'oferta-jogo', () => import('@/features/deals/OfertaJogo.vue'), { section: 'comunidades', order: 2.6 }, true),
   r('/feed/:id', 'post', () => import('@/features/feed/Post.vue'), { section: 'comunidades', order: 2.6 }, true),
   r('/times/novo', 'time-novo', () => import('@/features/teams/TimeForm.vue'), { section: 'comunidades', order: 2.5, full: true }),
   r('/times/:id', 'time', () => import('@/features/teams/Time.vue'), { section: 'comunidades', order: 2.6 }, true),
@@ -59,6 +62,7 @@ export const routes: RouteRecordRaw[] = [
   r('/perfil/editar', 'editar', () => import('@/features/profile/EditarPerfil.vue'), { section: 'perfil', order: 4.5, full: true }),
   r('/perfil/integracoes', 'integracoes', () => import('@/features/profile/Integracoes.vue'), { section: 'perfil', order: 4.5 }),
   r('/perfil/privacidade', 'privacidade', () => import('@/features/profile/Privacidade.vue'), { section: 'perfil', order: 4.5 }),
+  r('/moderacao', 'moderacao', () => import('@/features/moderation/Moderacao.vue'), { section: 'perfil', order: 4.6 }),
 
   r('/jogador/:id', 'jogador', () => import('@/features/profile/Jogador.vue'), { overlay: true }, true),
   r('/notificacoes', 'notificacoes', () => import('@/features/notifications/Notificacoes.vue'), { overlay: true }),
