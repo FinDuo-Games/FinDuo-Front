@@ -61,7 +61,7 @@ interface RemoteRequest {
   team?: { id: string; name: string; tag: string }
 }
 
-const DEFAULT_COLOR = '#39ff88'
+const DEFAULT_COLOR = '#a6ff00'
 const DEFAULT_GAME = 'valorant'
 
 const STATUS: Record<RemoteStatus, Application['status']> = {

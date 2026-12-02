@@ -1,31 +1,32 @@
-/* Tokens do Finduo: escuro, estética gamer, paleta 70/20/10 */
+/* Tokens do Finduo: escuro, estética tech noir, paleta 70/20/10 */
 :root {
   color-scheme: dark;
 
   /*
-   * Paleta 70/20/10 (gamer):
-   * 70% base: preto azulado de setup gamer (fundo e telas)
-   * 20% secundária: grafite carbono (superfícies, painéis, campos)
-   * 10% destaque: verde neon RGB (ação principal, controle, badges)
+   * Paleta 70/20/10 (tech noir):
+   * 70% base: preto neutro (fundo e telas)
+   * 20% secundária: grafite (superfícies, painéis, campos)
+   * 10% destaque: verde ácido (ação principal, controle, badges)
    */
-  --palette-70: #05060a;
-  --palette-20: #141a24;
-  --palette-10: #39ff88;
+  --palette-70: #0a0a0a;
+  --palette-20: #1a1a1a;
+  --palette-10: #a6ff00;
+  --palette-accent: #d4d4d8;
 
   --color-bg: var(--palette-70);
-  --color-surface: #0e121a;
+  --color-surface: #121212;
   --color-surface-2: var(--palette-20);
-  --color-surface-3: #1e2633;
+  --color-surface-3: #242424;
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-text: #f2f5f8;
-  --color-text-2: #b9c2cf;
-  --color-muted: #7d8796;
+  --color-text: #f4f4f5;
+  --color-text-2: #b4b4bb;
+  --color-muted: #7a7a82;
 
   --color-brand: var(--palette-10);
-  --color-brand-2: #7dffb0; /* destaque um tom acima, pra ícones e texto no fundo escuro */
-  --color-brand-deep: #1fd46a;
-  /* texto sobre o verde neon: escuro, pra manter contraste */
+  --color-brand-2: #c8ff5c; /* destaque um tom acima, pra ícones e texto no fundo escuro */
+  --color-brand-deep: #6fae00;
+  /* texto sobre o verde ácido: escuro, pra manter contraste */
   --color-on-brand: var(--palette-70);
   --gradient-brand: var(--color-brand);
   --glow-brand: 0 0 24px color-mix(in srgb, var(--palette-10) 45%, transparent);
@@ -37,13 +38,14 @@
 
   /* status de presença */
   --status-online: var(--palette-10);
-  --status-procurando: #4cc9ff;
+  --status-procurando: #e4e4e7;
   --status-em-partida: #f59e0b;
   --status-indisponivel: #ff3d6e;
-  --status-ausente: #6b7380;
+  --status-ausente: #5f5f68;
   --color-scrim: rgb(0 0 0 / 0.72);
 
   --font-body: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --radius-sm: 10px;

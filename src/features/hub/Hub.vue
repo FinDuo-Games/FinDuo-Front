@@ -326,14 +326,14 @@ function open(d: DealItem) {
 
 <style scoped>
 .dash {
-  --panel: #0b0f16;
-  --panel-2: #121823;
+  --panel: #101010;
+  --panel-2: #181818;
   --glow: color-mix(in srgb, var(--color-brand) 35%, transparent);
   display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100dvh;
   background:
     radial-gradient(50rem 30rem at 85% -5%, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 70%),
     radial-gradient(40rem 30rem at 0% 100%, color-mix(in srgb, var(--color-brand-deep) 10%, transparent), transparent 70%),
-    #04060a;
+    #0a0a0a;
   color: var(--color-text);
 }
 :where(button:not(.btn)) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
@@ -343,7 +343,7 @@ function open(d: DealItem) {
 .accent { color: var(--color-brand); }
 
 /* lateral */
-.side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; padding: var(--space-lg) var(--space-md); display: flex; flex-direction: column; gap: var(--space-lg); border-right: 1px solid var(--color-line); background: rgb(4 6 10 / 0.6); }
+.side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: none; padding: var(--space-lg) var(--space-md); display: flex; flex-direction: column; gap: var(--space-lg); border-right: 1px solid var(--color-line); background: rgb(10 10 10 / 0.6); }
 .brand { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xl); font-weight: 800; color: inherit; text-decoration: none; }
 .brand b { color: var(--color-brand); }
 .brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; background: var(--color-brand); color: var(--color-on-brand); box-shadow: 0 0 20px var(--glow); }
@@ -364,7 +364,7 @@ function open(d: DealItem) {
 
 /* topo */
 .main { min-width: 0; display: flex; flex-direction: column; }
-.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-md) var(--space-xl); background: rgb(4 6 10 / 0.75); backdrop-filter: blur(12px); }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-md) var(--space-xl); background: rgb(10 10 10 / 0.75); backdrop-filter: blur(12px); }
 .crumb { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
 .crumb b { color: var(--color-brand-2); }
 .search { flex: 1; max-width: 22rem; display: flex; align-items: center; gap: var(--space-xs); height: 2.25rem; padding: 0 var(--space-sm); background: var(--panel-2); border: 1px solid var(--color-line); border-radius: var(--radius-btn); color: var(--color-muted); }
@@ -376,7 +376,7 @@ function open(d: DealItem) {
 
 /* hero */
 .hero { position: relative; }
-.hero-card { position: relative; height: clamp(17rem, 34vw, 22rem); border-radius: var(--radius-xl); overflow: hidden; background: linear-gradient(120deg, var(--color-brand-deep), #0a3d24 60%, #062016); box-shadow: 0 30px 60px -30px var(--glow); }
+.hero-card { position: relative; height: clamp(17rem, 34vw, 22rem); border-radius: var(--radius-xl); overflow: hidden; background: linear-gradient(120deg, var(--color-brand-deep), #2a2a2a 60%, #0d0d0d); box-shadow: 0 30px 60px -30px var(--glow); }
 .hero-card--empty { display: grid; }
 .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: luminosity; opacity: 0.55; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand-deep) 85%, #000) 0%, color-mix(in srgb, var(--color-brand-deep) 40%, transparent) 50%, transparent 80%); }
@@ -420,7 +420,7 @@ function open(d: DealItem) {
 .tab[aria-selected="true"] { background: var(--color-brand); color: var(--color-on-brand); font-weight: 700; }
 .shelf { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--space-md)) / 3); gap: var(--space-md); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-top: var(--space-lg); }
 .promo { position: relative; height: 10rem; border-radius: var(--radius-lg); background: var(--panel); border: 1px solid var(--color-line); scroll-snap-align: start; overflow: visible; }
-.promo--hot { background: linear-gradient(135deg, var(--color-brand-deep), #0b4a2a); border-color: transparent; box-shadow: 0 20px 40px -20px var(--glow); }
+.promo--hot { background: linear-gradient(135deg, var(--color-brand-deep), #1f1f1f); border-color: transparent; box-shadow: 0 20px 40px -20px var(--glow); }
 .promo img { position: absolute; right: 8px; bottom: 0; height: calc(100% + var(--space-lg)); aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-md); box-shadow: -10px 10px 30px rgb(0 0 0 / 0.6); }
 .promo-body { position: absolute; inset: var(--space-md) auto var(--space-md) var(--space-md); width: 52%; display: flex; flex-direction: column; gap: 4px; }
 .promo-body strong { font-size: var(--text-sm); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -433,13 +433,13 @@ function open(d: DealItem) {
 .versus-tag { position: absolute; top: -9px; left: var(--space-md); }
 .versus-side { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--text-xs); color: var(--color-text-2); }
 .versus-side img { width: 3rem; height: 3rem; border-radius: var(--radius-sm); object-fit: cover; }
-.versus-slot { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--color-brand-deep), #0b4a2a); font-weight: 800; }
+.versus-slot { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--color-brand-deep), #1f1f1f); font-weight: 800; }
 .versus-score { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .versus-score b { font-size: var(--text-xl); letter-spacing: 0.1em; }
 .versus-score small { font-size: 0.65rem; color: var(--color-muted); white-space: nowrap; }
 
 /* CTA */
-.cta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-xl); border-radius: var(--radius-xl); background: linear-gradient(110deg, var(--color-brand) 0%, var(--color-brand-deep) 45%, #0b4a2a 100%); color: var(--color-on-brand); box-shadow: 0 30px 60px -30px var(--glow); }
+.cta { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-xl); border-radius: var(--radius-xl); background: linear-gradient(110deg, var(--color-brand) 0%, var(--color-brand-deep) 45%, #1f1f1f 100%); color: var(--color-on-brand); box-shadow: 0 30px 60px -30px var(--glow); }
 .cta p { margin: 0; }
 .cta-small { font-size: var(--text-xl); font-weight: 700; }
 .cta-big { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 900; line-height: 1; }
@@ -466,8 +466,8 @@ function open(d: DealItem) {
 
 /* ===== acabamento neumórfico: superfícies elevadas, cantos grandes, brilho só no destaque ===== */
 .dash {
-  --neo-bg: #12151c;
-  --neo-raise: linear-gradient(160deg, #1b1f29, #13161d);
+  --neo-bg: #111111;
+  --neo-raise: linear-gradient(160deg, #1c1c1c, #111111);
   --neo-out: 10px 10px 24px rgb(0 0 0 / 0.6), -6px -6px 18px rgb(255 255 255 / 0.025), inset 0 1px 0 rgb(255 255 255 / 0.05);
   --neo-in: inset 4px 4px 10px rgb(0 0 0 / 0.55), inset -3px -3px 8px rgb(255 255 255 / 0.03);
   --neo-glow: 0 0 22px color-mix(in srgb, var(--color-brand) 40%, transparent);
@@ -481,7 +481,7 @@ function open(d: DealItem) {
 .side-link[aria-current="page"] { background: var(--neo-raise); box-shadow: var(--neo-out), var(--neo-glow); color: var(--color-brand-2); }
 .side-game-icon, .panel-emoji, .brand-mark { background: var(--neo-raise); color: var(--color-brand); box-shadow: var(--neo-out); }
 .search { background: var(--neo-bg); border: 0; border-radius: var(--radius-full); box-shadow: var(--neo-in); }
-.top { background: rgb(18 21 28 / 0.8); }
+.top { background: rgb(17 17 17 / 0.8); }
 .top .icon-btn { border-radius: 50%; background: var(--neo-raise); box-shadow: var(--neo-out); }
 .arrow { background: var(--neo-raise); border: 0; box-shadow: var(--neo-out); }
 .arrow--brand { background: var(--neo-raise); color: var(--color-brand); box-shadow: var(--neo-out), var(--neo-glow); }
