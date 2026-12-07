@@ -20,7 +20,7 @@ import type { SendInput } from '@/services/messages.service'
 import type { NowFilters } from '@/services/availability.service'
 
 export interface AuthService {
-  signIn(email: string, nick?: string, delayMs?: number): Promise<void>
+  signIn(email: string, nick?: string, delayMs?: number, password?: string, birthDate?: string): Promise<void>
   signOut(): void
   finishOnboarding(): void
   setPlan(plan: Plan): void

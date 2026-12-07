@@ -114,12 +114,12 @@ function personalOf(): Record<string, unknown> {
 
 /* ---------- auth ---------- */
 
-export async function remoteSignIn(email: string, password: string, nick?: string): Promise<{ isNew: boolean }> {
+export async function remoteSignIn(email: string, password: string, nick?: string, birthDate?: string): Promise<{ isNew: boolean }> {
   const isNew = !!nick?.trim()
   const res = isNew
     ? await http<{ accessToken: string }>('/auth/register', {
         method: 'POST',
-        json: { email: email.trim().toLowerCase(), password, username: usernameOf(nick!) },
+        json: { email: email.trim().toLowerCase(), password, username: usernameOf(nick!), birthDate },
       })
     : await http<{ accessToken: string }>('/auth/login', { method: 'POST', json: { email: email.trim().toLowerCase(), password } })
   saveToken(res.accessToken)
