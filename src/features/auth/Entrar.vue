@@ -2,9 +2,9 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
-import { usersService } from '@/services/users.service'
 import { useFinduo } from '@/stores/finduo'
 import { animate, reduceMotion } from '@/shared/lib/motion'
+import HoloBackdrop from './HoloBackdrop.vue'
 
 const store = useFinduo()
 const router = useRouter()
@@ -12,13 +12,6 @@ const route = useRoute()
 
 type Mode = 'entrar' | 'criar'
 const mode = ref<Mode>(route.query.modo === 'criar' ? 'criar' : 'entrar')
-
-/* mosaico de jogadores ao fundo: três colunas rolando devagar */
-const photos = usersService.all().map((u) => u.photo)
-const columns = [0, 1, 2].map((i) => {
-  const col = photos.filter((_, j) => j % 3 === i)
-  return [...col, ...col]
-})
 
 /* formulário */
 const nick = ref('')
@@ -77,15 +70,7 @@ async function submit() {
 
 <template>
   <main class="auth">
-    <div class="backdrop" aria-hidden="true">
-      <div class="mosaic">
-        <div v-for="(col, i) in columns" :key="i" class="mosaic-col" :class="`mosaic-col--${i}`">
-          <img v-for="(src, j) in col" :key="j" :src="src" alt="" decoding="async" draggable="false" />
-        </div>
-      </div>
-      <div class="mosaic-shade" />
-    </div>
-
+    <HoloBackdrop />
     <header class="brand">
       <h1 class="logo">Fin<span>Duo</span></h1>
       <p class="tagline">Ache seu duo, trio ou squad pra jogar.</p>
@@ -164,26 +149,7 @@ async function submit() {
   display: flex; flex-direction: column; justify-content: flex-end;
   overflow: hidden;
   isolation: isolate;
-  background: #000;
-}
-
-/* mosaico: preso ao topo da tela, some num degradê pro preto */
-.backdrop { position: absolute; top: 0; left: 0; right: 0; height: 72dvh; z-index: -1; overflow: hidden; }
-.mosaic {
-  position: absolute; inset: -15% -20% 0;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  rotate: -8deg;
-}
-.mosaic-col { display: grid; gap: 10px; align-content: start; animation: drift 40s linear infinite; }
-.mosaic-col--1 { animation-direction: reverse; animation-duration: 48s; }
-.mosaic-col--2 { animation-duration: 44s; }
-.mosaic-col img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-lg); display: block; }
-@keyframes drift { to { transform: translateY(-50%); } }
-.mosaic-shade {
-  position: absolute; inset: 0;
-  background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.3) 0%, rgb(0 0 0 / 0.5) 45%, #000 92%),
-    radial-gradient(80% 50% at 50% 30%, color-mix(in srgb, var(--color-brand) 30%, transparent), transparent 70%);
+  background: #0e0f13;
 }
 
 /* marca */
@@ -200,8 +166,7 @@ async function submit() {
 /* painel */
 .panel {
   display: grid; gap: var(--space-lg);
-  background: #000;
-  box-shadow: 0 -40px 40px 0 #000;
+  background: linear-gradient(to bottom, transparent, rgb(14 15 19 / 0.85) 3rem);
   padding: var(--space-lg) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-lg));
 }
 
@@ -249,8 +214,4 @@ async function submit() {
 
 .spin { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .mosaic-col { animation: none; }
-}
 </style>
