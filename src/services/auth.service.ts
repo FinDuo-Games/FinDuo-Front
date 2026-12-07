@@ -2,7 +2,7 @@
  * Sessão. Sem `VITE_API_URL`: sessão local simulada, sem senha guardada.
  * Com `VITE_API_URL`: login real no back (JWT) e sincronização do banco local com a API.
  */
-import type { Plan } from '@/domain/types'
+import { fail, ok, type Plan, type Result } from '@/domain/types'
 import type { AuthService } from '@/services/contracts'
 import { db, resetPersonal } from '@/services/local/db'
 import { cancelSims } from '@/services/local/simulator'
@@ -108,9 +108,20 @@ export const authService = {
   finishOnboarding() {
     if (db.account) db.account.onboarded = true
   },
-  /** Plano em modo demonstração: troca na hora, sem cobrança. */
-  setPlan(plan: Plan) {
+  /**
+   * Plano em modo demonstração, sem cobrança. Com back, quem manda é a assinatura no servidor
+   * (`/subscriptions/dev-grant`, só liga com ALLOW_DEV_SUBSCRIPTIONS); o sync devolve o plano real.
+   */
+  async setPlan(plan: Plan): Promise<Result> {
+    if (hasApi) {
+      try {
+        await http('/subscriptions/dev-grant', { method: 'POST', json: { plan: plan === 'plus' ? 'PLUS' : 'FREE', days: 30 } })
+      } catch (e) {
+        return fail(e instanceof HttpError && e.status === 403 ? 'O Plus ainda não está disponível.' : 'Não deu pra falar com o servidor. Tente de novo.')
+      }
+    }
     if (db.account) db.account.plan = plan
+    return ok(undefined)
   },
   /** Exclui a conta: no servidor (quando existe) e tudo deste aparelho. */
   async deleteAccount() {

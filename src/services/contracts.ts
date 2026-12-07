@@ -23,7 +23,7 @@ export interface AuthService {
   signIn(email: string, nick?: string, delayMs?: number, password?: string, birthDate?: string): Promise<void>
   signOut(): void
   finishOnboarding(): void
-  setPlan(plan: Plan): void
+  setPlan(plan: Plan): Promise<Result>
   deleteAccount(): Promise<void>
 }
 
