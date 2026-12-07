@@ -27,7 +27,11 @@ export function ageOf(birthDate: string, now = new Date()): number {
 /** Pede o link de nova senha. Responde igual exista ou não a conta. */
 export async function requestPasswordReset(email: string) {
   if (!hasApi) throw new AuthError('A recuperação por e-mail precisa do servidor. No modo demonstração, crie uma conta nova.')
-  await http('/auth/forgot-password', { method: 'POST', json: { email: email.trim().toLowerCase() } })
+  try {
+    await http('/auth/forgot-password', { method: 'POST', json: { email: email.trim().toLowerCase() } })
+  } catch (e) {
+    throw new AuthError(authMessage(e))
+  }
 }
 
 export async function resetPassword(token: string, password: string) {
@@ -52,6 +56,7 @@ export async function resendVerification() {
 
 function authMessage(e: unknown): string {
   if (e instanceof HttpError) {
+    if (e.status === 429) return 'Muitas tentativas. Espere um minuto e tente de novo.'
     if (e.status === 409) return 'Esse e-mail ou nick já está em uso.'
     if (e.status === 401) return 'E-mail ou senha errados.'
     if (e.status === 403) return 'Sua conta está suspensa pela moderação.'
