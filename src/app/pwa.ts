@@ -4,6 +4,8 @@ import { registerSW } from 'virtual:pwa-register'
 
 export const appStatus = reactive({ needRefresh: false, offline: typeof navigator !== 'undefined' && !navigator.onLine })
 
+const PUBLIC_PATHS = ['/', '/inicio']
+
 let updateSW: ((reload?: boolean) => Promise<void>) | undefined
 
 /** Recarrega com a versão nova (só quando a pessoa toca em "Atualizar", pra não perder o que ela estava digitando). */
@@ -18,7 +20,11 @@ export function setupPwa() {
   if (import.meta.env.DEV) return
   updateSW = registerSW({
     immediate: true,
-    onNeedRefresh: () => (appStatus.needRefresh = true),
+    onNeedRefresh: () => {
+      /* páginas públicas não têm formulário aberto: atualiza direto */
+      if (PUBLIC_PATHS.includes(location.pathname)) return void updateSW?.(true)
+      appStatus.needRefresh = true
+    },
     onRegisteredSW(_url, reg) {
       if (!reg) return
       /* procura versão nova de hora em hora e sempre que o app volta pra frente */
