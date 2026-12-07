@@ -30,6 +30,9 @@ export const routes: RouteRecordRaw[] = [
   r('/inicio', 'landing', () => import('@/features/landing/Landing.vue'), { public: true, full: true, wide: true }),
   r('/hub', 'hub', () => import('@/features/hub/Hub.vue'), { public: true, full: true, wide: true }),
   r('/entrar', 'entrar', () => import('@/features/auth/Entrar.vue'), { public: true, full: true }),
+  r('/redefinir-senha', 'redefinir-senha', () => import('@/features/auth/RedefinirSenha.vue'), { public: true, full: true }),
+  r('/verificar-email', 'verificar-email', () => import('@/features/auth/VerificarEmail.vue'), { public: true, full: true }),
+  r('/amigos', 'amigos', () => import('@/features/friends/Amigos.vue'), { section: 'perfil', order: 4.5 }),
   r('/bem-vindo', 'onboarding', () => import('@/features/onboarding/Onboarding.vue'), { full: true }),
 
   r('/', 'descobrir', () => import('@/features/discover/Descobrir.vue'), { section: 'descobrir', order: 0 }),
