@@ -145,6 +145,17 @@ textarea.input { padding: var(--space-sm) var(--space-md); min-height: 6rem; res
 .input:hover { background-color: var(--color-surface-3); }
 .input:focus-visible { outline: none; border-color: var(--color-focus); }
 .input::placeholder { color: var(--color-muted); }
+/* preenchimento automático do navegador (Edge/Chrome) mantém o mesmo visual */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus,
+.input:autofill {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface-2) inset;
+  box-shadow: 0 0 0 1000px var(--color-surface-2) inset;
+  transition: background-color 99999s ease-out 0s;
+}
 .input[aria-invalid="true"] { border-color: var(--color-pass); }
 .field-error, .field > .field-error { color: var(--color-pass); font-size: var(--text-sm); font-weight: 500; }
 
