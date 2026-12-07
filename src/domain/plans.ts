@@ -18,8 +18,16 @@ export type PlusFeature =
   | 'communityPro'
   | 'teamPro'
   | 'groupPriority'
+  | 'noAds'
+
+/** Free plan: one ad card in the deck after every AD_EVERY swipes. */
+export const AD_EVERY = 10
+
+/** True when the swipe that just happened should be followed by an ad card. */
+export const showsAdAfter = (plan: Plan, swipes: number) => plan === 'free' && swipes > 0 && swipes % AD_EVERY === 0
 
 export const PLUS_FEATURES: { id: PlusFeature; title: string; text: string }[] = [
+  { id: 'noAds', title: 'Sem anúncios', text: `Swipe sem pausa (no grátis aparece um anúncio a cada ${AD_EVERY} perfis).` },
   { id: 'games', title: 'Jogos ilimitados', text: 'Coloque quantos jogos quiser no perfil (no grátis são 3).' },
   { id: 'advancedFilters', title: 'Filtros avançados', text: 'Elo, função, horário, objetivo, estilo e quem está on agora.' },
   { id: 'cardHistory', title: 'Histórico de cards', text: 'Reveja quem passou pelo deck e volte o último perfil.' },

@@ -40,5 +40,5 @@ function goBack() {
 .app-header--back h1 { font-size: var(--text-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sub { color: var(--color-muted); font-size: var(--text-xs); }
 .actions { flex: none; display: flex; align-items: center; gap: var(--space-2xs); }
-.bell-badge { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: #fff; font-size: 0.625rem; font-weight: 800; box-shadow: 0 0 0 2px var(--color-bg); }
+.bell-badge { position: absolute; top: 2px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: var(--color-on-brand); font-size: 0.625rem; font-weight: 800; box-shadow: 0 0 0 2px var(--color-bg); }
 </style>

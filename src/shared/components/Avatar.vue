@@ -31,7 +31,8 @@ const hue = computed(() => [...props.name].reduce((n, ch) => n + ch.charCodeAt(0
   overflow: hidden;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, hsl(var(--h) 70% 55%), hsl(calc(var(--h) + 50) 70% 45%));
+  background: linear-gradient(135deg, hsl(var(--h) 0% 26%), #111111);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .avatar--ring { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-brand-2); }

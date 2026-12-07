@@ -16,12 +16,11 @@ export interface Hero3D {
   dispose(): void
 }
 
-const BG = 0x0c0b0e
-const BRAND = new THREE.Color('#8b5cf6')
-const LILAC = new THREE.Color('#c4b5fd')
-const SERIF = '"Instrument Serif", "Times New Roman", serif'
-const MONO = '"JetBrains Mono Variable", ui-monospace, monospace'
-const SANS = '"Geist Variable", system-ui, sans-serif'
+const BG = 0x0a0a0a
+const BRAND = new THREE.Color('#a6ff00')
+const LILAC = new THREE.Color('#d4d4d8')
+const DISPLAY = '"Archivo Variable", system-ui, sans-serif'
+const SANS = '"Archivo Variable", system-ui, sans-serif'
 
 /* ---------- texturas desenhadas em canvas ---------- */
 
@@ -49,114 +48,140 @@ function loadImage(src: string) {
 
 const W = 512
 const H = 720
-const ART = ['#7c3aed', '#b9a3f5', '#121115', '#3b1a7a']
+const CUT = 44
 
-function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+/** Retângulo com dois cantos cortados (canto de HUD). */
+function cutRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: number) {
   g.beginPath()
-  g.roundRect(x, y, w, h, r)
+  g.moveTo(x, y)
+  g.lineTo(x + w - c, y)
+  g.lineTo(x + w, y + c)
+  g.lineTo(x + w, y + h)
+  g.lineTo(x + c, y + h)
+  g.lineTo(x, y + h - c)
+  g.closePath()
+}
+
+/** Grotesca condensada nos rótulos (onde o navegador suporta fontStretch no canvas). */
+function condensed(g: CanvasRenderingContext2D) {
+  const gg = g as CanvasRenderingContext2D & { fontStretch?: string }
+  if ('fontStretch' in gg) gg.fontStretch = 'condensed'
 }
 
 /** Espera as fontes da landing antes de desenhar, senão o canvas usa a fonte reserva. */
-const fontsReady = () => Promise.all([`74px ${SERIF}`, `italic 74px ${SERIF}`, `21px ${MONO}`, `500 32px ${SANS}`].map((f) => document.fonts.load(f))).catch(() => [])
+const fontsReady = () => Promise.all([`800 120px ${DISPLAY}`, `700 22px ${SANS}`].map((f) => document.fonts.load(f))).catch(() => [])
 
-async function cardFront(c: RingCard, i: number) {
+/** Encolhe o texto até caber na largura. */
+function fit(g: CanvasRenderingContext2D, text: string, max: number, size: number, font: string) {
+  let s = size
+  g.font = `800 ${s}px ${font}`
+  while (g.measureText(text).width > max && s > 20) { s -= 4; g.font = `800 ${s}px ${font}` }
+}
+
+async function cardFront(c: RingCard) {
   await fontsReady()
   const cv = document.createElement('canvas')
   cv.width = W
   cv.height = H
   const g = cv.getContext('2d')!
-  roundRect(g, 0, 0, W, H, 22)
-  g.fillStyle = '#efece5'
+  cutRect(g, 0, 0, W, H, CUT)
+  g.fillStyle = '#111111'
   g.fill()
   g.save()
   g.clip()
 
-  /* topo: jogo e rank */
-  g.font = `400 21px ${MONO}`
-  g.fillStyle = '#6b6760'
-  g.textBaseline = 'top'
-  g.fillText(GAME_NAMES[c.game], 30, 28)
-  g.fillStyle = '#7c3aed'
-  g.textAlign = 'right'
-  g.fillText(c.rank, W - 30, 28)
-  g.textAlign = 'left'
-
-  /* arte: inicial gigante em itálico sobre cor chapada */
-  const bg = ART[i % ART.length]
-  const ink = bg === '#b9a3f5' ? '#121115' : '#efece5'
-  g.fillStyle = bg
-  g.fillRect(26, 66, W - 52, 420)
-  g.save()
-  g.beginPath()
-  g.rect(26, 66, W - 52, 420)
-  g.clip()
-  g.font = `italic 400 560px ${SERIF}`
-  g.fillStyle = ink
-  g.globalAlpha = 0.95
-  g.textBaseline = 'alphabetic'
-  g.fillText(c.tag[0].toUpperCase(), 52, 520)
-  g.globalAlpha = 1
-  g.restore()
+  /* arte: capa do jogo em cinza */
+  const ax = 22, ay = 22, aw = W - 44, ah = 430
+  g.fillStyle = '#1c1c1c'
+  g.fillRect(ax, ay, aw, ah)
   const cover = await loadImage(`/games/${c.game}.jpg`)
   if (cover) {
     g.save()
-    roundRect(g, W - 26 - 18 - 70, 66 + 18, 70, 70, 35)
+    g.beginPath()
+    g.rect(ax, ay, aw, ah)
     g.clip()
-    g.drawImage(cover, W - 26 - 18 - 70, 66 + 18, 70, 70)
+    const s = Math.max(aw / cover.width, ah / cover.height)
+    const iw = cover.width * s, ih = cover.height * s
+    g.filter = 'grayscale(1) contrast(1.25) brightness(1.1)'
+    g.drawImage(cover, ax + (aw - iw) / 2, ay + (ah - ih) / 2, iw, ih)
+    g.filter = 'none'
+    g.globalCompositeOperation = 'multiply'
+    g.fillStyle = '#d4d4d8'
+    g.fillRect(ax, ay, aw, ah)
+    g.globalCompositeOperation = 'source-over'
     g.restore()
   }
+  /* selo de rank no canto da arte */
+  condensed(g)
+  g.font = `800 24px ${SANS}`
+  const rank = c.rank.toUpperCase()
+  const rw = g.measureText(rank).width + 28
+  g.fillStyle = '#0a0a0a'
+  g.fillRect(ax, ay, rw, 44)
+  g.fillStyle = '#ffffff'
+  g.textBaseline = 'middle'
+  g.fillText(rank, ax + 14, ay + 23)
 
-  /* nome e função */
-  g.fillStyle = '#121115'
-  g.font = `400 74px ${SERIF}`
+  /* nome gigante, condensado */
   g.textBaseline = 'alphabetic'
-  g.fillText(c.tag, 28, 566)
-  g.font = `400 21px ${MONO}`
-  g.fillStyle = '#6b6760'
-  g.fillText(c.role, 30, 600)
+  g.fillStyle = '#ffffff'
+  fit(g, c.tag.toUpperCase(), W - 48, 104, DISPLAY)
+  g.fillText(c.tag.toUpperCase(), 24, 560)
+  condensed(g)
+  g.font = `700 22px ${SANS}`
+  g.fillStyle = '#d4d4d8'
+  g.fillText(`${GAME_NAMES[c.game].toUpperCase()}  /  ${c.role.toUpperCase()}`, 26, 598)
 
   /* números */
-  g.fillStyle = 'rgba(18,17,21,0.15)'
-  g.fillRect(28, 624, W - 56, 2)
-  const stats: [string, string][] = [[c.rep, 'Reputação'], [`${c.compat}%`, 'Compatível'], ['on', 'Status']]
+  g.fillStyle = 'rgba(255,255,255,0.12)'
+  g.fillRect(24, 620, W - 48, 2)
+  const stats: [string, string][] = [[c.rep, 'REPUTAÇÃO'], [`${c.compat}%`, 'COMBINA'], ['ON', 'STATUS']]
   stats.forEach(([v, l], k) => {
-    const x = 30 + k * ((W - 56) / 3)
-    g.fillStyle = k === 2 ? '#7c3aed' : '#121115'
-    g.font = `500 32px ${SANS}`
-    g.fillText(v, x, 670)
-    g.fillStyle = '#6b6760'
-    g.font = `400 17px ${MONO}`
-    g.fillText(l, x, 698)
+    const x = 26 + k * ((W - 52) / 3)
+    g.fillStyle = k === 2 ? '#a6ff00' : '#ffffff'
+    g.font = `800 40px ${DISPLAY}`
+    g.fillText(v, x, 674)
+    condensed(g)
+    g.fillStyle = '#71717a'
+    g.font = `700 17px ${SANS}`
+    g.fillText(l, x, 700)
   })
   g.restore()
+  /* contorno roxo fino: o bloom transforma em neon */
+  cutRect(g, 2, 2, W - 4, H - 4, CUT - 1)
+  g.strokeStyle = '#a6ff00'
+  g.lineWidth = 4
+  g.stroke()
   const t = new THREE.CanvasTexture(cv)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 4
   return t
 }
 
-function cardBack() {
+async function cardBack() {
+  await fontsReady()
   const cv = document.createElement('canvas')
   cv.width = W
   cv.height = H
   const g = cv.getContext('2d')!
-  roundRect(g, 0, 0, W, H, 22)
-  g.fillStyle = '#7c3aed'
+  cutRect(g, 0, 0, W, H, CUT)
+  g.fillStyle = '#d4d4d8'
   g.fill()
   g.save()
   g.clip()
-  /* marca: dois cards tortos */
-  g.translate(W / 2, H / 2 - 40)
-  g.save(); g.rotate(-0.18); g.fillStyle = '#2e1065'; roundRect(g, -110, -120, 150, 200, 20); g.fill(); g.restore()
-  g.save(); g.rotate(0.14); g.fillStyle = '#efece5'; roundRect(g, -30, -140, 150, 200, 20); g.fill(); g.restore()
+  /* marca: dois cards tortos com canto cortado */
+  g.translate(W / 2, H / 2 - 70)
+  g.save(); g.rotate(-0.18); g.fillStyle = '#1c1c1c'; cutRect(g, -120, -120, 150, 200, 34); g.fill(); g.restore()
+  g.save(); g.rotate(0.14); g.fillStyle = '#a6ff00'; cutRect(g, -30, -140, 150, 200, 34); g.fill(); g.restore()
   g.setTransform(1, 0, 0, 1, 0, 0)
-  g.fillStyle = '#efece5'
+  g.fillStyle = '#0a0a0a'
   g.textAlign = 'center'
-  g.font = `italic 400 96px ${SERIF}`
-  g.fillText('bora?', W / 2, H - 120)
-  g.font = `400 21px ${MONO}`
-  g.fillStyle = 'rgba(239,236,229,0.7)'
-  g.fillText('FinDuo · convite', W / 2, H - 70)
+  fit(g, 'BORA?', W - 60, 130, DISPLAY)
+  g.fillText('BORA?', W / 2, H - 110)
+  condensed(g)
+  g.font = `800 24px ${SANS}`
+  g.fillStyle = '#0a0a0a'
+  g.fillText('FINDUO  /  CONVITE', W / 2, H - 62)
   g.restore()
   const t = new THREE.CanvasTexture(cv)
   t.colorSpace = THREE.SRGBColorSpace
@@ -215,13 +240,13 @@ export function createHero3D(canvas: HTMLCanvasElement, opts: { reduced: boolean
   world.add(globe)
   const shellGeo = keep(new THREE.BufferGeometry())
   shellGeo.setAttribute('position', new THREE.BufferAttribute(fibonacci(2600, R), 3))
-  globe.add(new THREE.Points(shellGeo, keep(new THREE.PointsMaterial({ size: 0.04, map: dotTex, color: BRAND, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }))))
+  globe.add(new THREE.Points(shellGeo, keep(new THREE.PointsMaterial({ size: 0.04, map: dotTex, color: LILAC, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }))))
   const players = Array.from({ length: 36 }, () => onSphere(R * 1.012))
   globe.add(new THREE.Points(
     keep(new THREE.BufferGeometry().setFromPoints(players)),
     keep(new THREE.PointsMaterial({ size: 0.1, map: dotTex, color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
   ))
-  const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color: BRAND, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })))
+  const halo = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowTex, color: BRAND, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending })))
   halo.scale.setScalar(R * 4.4)
   world.add(halo)
 
@@ -241,8 +266,8 @@ export function createHero3D(canvas: HTMLCanvasElement, opts: { reduced: boolean
   const CW = 0.92
   const CH = CW * (H / W)
   const cardGeo = keep(new THREE.PlaneGeometry(CW, CH))
-  const backTex = keep(cardBack())
-  const backMat = keep(new THREE.MeshBasicMaterial({ map: backTex, transparent: true, alphaTest: 0.5, color: 0xd9d9d9 }))
+  const backMat = keep(new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.5, color: 0xd9d9d9 }))
+  void cardBack().then((tex) => { keep(tex); backMat.map = tex; backMat.needsUpdate = true })
   const cards: Card[] = RING.map((c, i) => {
     const angle = (i / RING.length) * Math.PI * 2
     const pivot = new THREE.Group()
@@ -250,12 +275,12 @@ export function createHero3D(canvas: HTMLCanvasElement, opts: { reduced: boolean
     pivot.rotation.y = angle
     const flip = new THREE.Group()
     pivot.add(flip)
-    const front = new THREE.Mesh(cardGeo, keep(new THREE.MeshBasicMaterial({ color: 0xcfcfcf, transparent: true, alphaTest: 0.5 })))
+    const front = new THREE.Mesh(cardGeo, keep(new THREE.MeshBasicMaterial({ color: 0xdedede, transparent: true, alphaTest: 0.5 })))
     flip.add(front)
     const back = new THREE.Mesh(cardGeo, backMat)
     back.rotation.y = Math.PI
     flip.add(back)
-    void cardFront(c, i).then((tex) => {
+    void cardFront(c).then((tex) => {
       keep(tex)
       ;(front.material as THREE.MeshBasicMaterial).map = tex
       ;(front.material as THREE.MeshBasicMaterial).needsUpdate = true

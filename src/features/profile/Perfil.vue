@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { moderation } from '@/services/remote/moderation'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
@@ -103,13 +104,14 @@ function onKey(e: KeyboardEvent) {
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
-const SHORTCUTS = [
+const BASE_SHORTCUTS = [
   { to: '/disponibilidade', icon: CalendarDays, label: 'Agenda e disponibilidade' },
   { to: '/feed?salvos=1', icon: Bookmark, label: 'Posts salvos' },
   { to: '/perfil/integracoes', icon: Link2, label: 'Integrações (Discord, Steam, Riot)' },
   { to: '/perfil/privacidade', icon: ShieldCheck, label: 'Privacidade, bloqueios e dados' },
   { to: '/notificacoes', icon: Bell, label: 'Notificações' },
 ]
+const SHORTCUTS = computed(() => (moderation.isAdmin ? [...BASE_SHORTCUTS, { to: '/moderacao', icon: ShieldCheck, label: 'Moderação (denúncias)' }] : BASE_SHORTCUTS))
 
 const load = simulatedLoad()
 </script>

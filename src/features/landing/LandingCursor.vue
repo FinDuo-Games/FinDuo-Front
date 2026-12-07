@@ -50,14 +50,16 @@ onBeforeUnmount(() => {
   position: fixed; left: 0; top: 0; z-index: 90;
   width: 26px; height: 26px;
   display: grid; place-items: center;
-  border: 1px solid #fff;
-  border-radius: 50%;
+  border: 2px solid #fff;
   pointer-events: none;
   mix-blend-mode: difference;
 }
 .cursor-label {
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-  font-size: 3.4px;
+  font-family: 'Archivo Variable', ui-sans-serif, sans-serif;
+  font-stretch: 72%;
+  font-weight: 800;
+  font-size: 3.6px;
+  text-transform: uppercase;
   color: #fff;
   white-space: nowrap;
 }

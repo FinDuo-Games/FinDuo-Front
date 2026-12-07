@@ -58,7 +58,7 @@ function start() {
     const x = bw / 2 + Math.random() * Math.max(1, w - bw)
     const y = -bh - i * (bh * 0.9) - Math.random() * 60
     const b = Matter.Bodies.rectangle(x, y, bw, bh, {
-      chamfer: { radius: bh / 2 - 0.5 },
+      chamfer: { radius: [0, 10, 0, 10] },
       restitution: 0.35,
       friction: 0.3,
       frictionAir: 0.012,
@@ -143,13 +143,14 @@ onBeforeUnmount(() => {
 .pill {
   position: absolute; left: 0; top: 0;
   display: inline-flex; align-items: center; gap: 0.6rem;
-  padding: 0 1.35rem;
-  height: clamp(2.9rem, 5vw, 3.7rem);
-  border-radius: 999px;
-  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  padding: 0 1.3rem;
+  height: clamp(2.9rem, 5vw, 3.8rem);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 72%;
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+  font-weight: 800;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: grab;
   will-change: transform;
@@ -160,26 +161,24 @@ onBeforeUnmount(() => {
 .pill--game { padding-left: 0.35rem; }
 .pill img {
   height: calc(100% - 0.7rem); width: auto; aspect-ratio: 1;
-  border-radius: 50%;
   object-fit: cover;
+  clip-path: polygon(0 0, 75% 0, 100% 25%, 100% 100%, 0 100%);
   pointer-events: none;
 }
-/* jogos em papel; funções e modos alternam entre contorno, lilás, tinta e roxo fundo */
-.pill--white { background: #efece5; color: #121115; }
+/* jogos em branco; funções e modos alternam entre preto, lilás, verde-limão e roxo escuro em letra de pôster */
+.pill--white { background: #fff; color: #0a0a0a; }
 .pill--yellow {
-  background: transparent; color: #fff;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
-  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic; font-weight: 400;
-  font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -0.01em;
+  background: #a6ff00; color: #0a0a0a;
+  font-family: 'Archivo Variable', sans-serif; font-weight: 800; font-stretch: 125%;
+  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
 }
-.pill--green { background: #ddd6fe; color: #2e1065; }
-.pill--pink { background: #121115; color: #efece5; }
+.pill--green { background: #d4d4d8; color: #0a0a0a; }
+.pill--pink { background: #0a0a0a; color: #fff; }
 .pill--black {
-  background: #3b1a7a; color: #fff;
-  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic; font-weight: 400;
-  font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -0.01em;
+  background: #1c1c1c; color: #a6ff00;
+  font-family: 'Archivo Variable', sans-serif; font-weight: 800; font-stretch: 125%;
+  font-size: clamp(1.3rem, 2.3vw, 1.85rem);
 }
-
 @media (pointer: coarse) {
   .pill { cursor: default; }
 }

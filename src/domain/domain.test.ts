@@ -178,3 +178,12 @@ describe('utilidades', () => {
     expect(audienceAllows('ninguem', true)).toBe(false)
   })
 })
+
+describe('anúncios no deck', () => {
+  it('mostra um anúncio a cada 10 swipes só no grátis', async () => {
+    const { showsAdAfter } = await import('@/domain/plans')
+    expect([1, 9, 10, 11, 20].map((n) => showsAdAfter('free', n))).toEqual([false, false, true, false, true])
+    expect(showsAdAfter('free', 0)).toBe(false)
+    expect(showsAdAfter('plus', 10)).toBe(false)
+  })
+})

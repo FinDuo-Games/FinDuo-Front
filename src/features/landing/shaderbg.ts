@@ -42,10 +42,10 @@ void main() {
   /* o mouse acende a região perto dele */
   float glow = smoothstep(0.75, 0.0, length(p - m));
 
-  vec3 bg = vec3(0.047, 0.043, 0.055);
-  vec3 deep = vec3(0.18, 0.06, 0.40);
-  vec3 brand = vec3(0.486, 0.227, 0.929);
-  vec3 lilac = vec3(0.80, 0.74, 0.98);
+  vec3 bg = vec3(0.039, 0.039, 0.039);
+  vec3 deep = vec3(0.12, 0.12, 0.12);
+  vec3 brand = vec3(0.651, 1.0, 0.0);
+  vec3 lilac = vec3(0.83, 0.83, 0.85);
   vec3 col = mix(bg, deep, smoothstep(0.25, 0.7, f));
   col = mix(col, brand, smoothstep(0.55, 0.95, f + glow * 0.25) * 0.85);
   col = mix(col, lilac, smoothstep(0.82, 1.1, f + glow * 0.3) * 0.5);

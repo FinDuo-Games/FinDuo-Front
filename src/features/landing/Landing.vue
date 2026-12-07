@@ -5,9 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
-import '@fontsource-variable/geist/wght.css'
+import '@fontsource-variable/jetbrains-mono'
+import '@fontsource-variable/archivo/wdth.css'
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import { createHero3D, type Hero3D } from './hero3d'
 import { createShaderBg } from './shaderbg'
@@ -15,6 +14,7 @@ import CardDeck from './CardDeck.vue'
 import GamePills from './GamePills.vue'
 import HangingBadges from './HangingBadges.vue'
 import HoloCard from './HoloCard.vue'
+import GlobeSection from './GlobeSection.vue'
 import LandingCursor from './LandingCursor.vue'
 import { GAME_NAMES, PLAYERS, SIZES, TAGS } from './data'
 
@@ -41,9 +41,14 @@ const tickClock = () => { clock.value = new Date().toLocaleTimeString('pt-BR', {
 tickClock()
 
 const split = (s: string) => [...s]
+/** Letras agrupadas por palavra (com o índice na frase), pra quebrar linha só entre palavras. */
+const words = (s: string) => {
+  let k = 0
+  return s.split(' ').map((w) => { const out = [...w].map((c) => ({ c, i: k++ })); k++; return out })
+}
 const MANIFESTO = 'Bora jogar junto?'
-const isJunto = (i: number) => i >= 11 && i <= 15
-const CHAR_COLORS = ['#7c3aed', '#b9a3f5', '#121115', '#8a857c', '#5b21b6']
+const isJunto = (i: number) => i >= 11
+const CHAR_COLORS = ['#ffffff', '#0a0a0a', '#a6ff00', '#71717a']
 const GAMES_LINE = Object.values(GAME_NAMES).join('  /  ')
 const MARQUEE_A = Object.values(GAME_NAMES)
 const MARQUEE_B = TAGS.map((t) => t.label)
@@ -141,7 +146,7 @@ function setupScroll() {
     /* rótulos de capítulo embaralham antes de assentar */
     gsap.utils.toArray<HTMLElement>('[data-scramble] b').forEach((el) => {
       const text = el.textContent ?? ''
-      gsap.to(el, { duration: 1.2, scrambleText: { text, chars: '01FINDUO/·', speed: 0.6 }, scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
+      gsap.to(el, { duration: 1.2, scrambleText: { text, chars: 'FINDUO0123456789', speed: 0.6 }, scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
     })
 
     /* ---------- manifesto ---------- */
@@ -160,7 +165,7 @@ function setupScroll() {
         scale: () => gsap.utils.random(0.5, 1.6),
         color: (i: number) => CHAR_COLORS[i % CHAR_COLORS.length],
       },
-      { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotate: 0, scale: 1, color: (i: number) => (isJunto(i) ? '#7c3aed' : '#121115'), ease: 'power3.inOut', duration: 1, stagger: { each: 0.012, from: 'random' } },
+      { x: 0, y: 0, z: 0, rotateX: 0, rotateY: 0, rotate: 0, scale: 1, color: (i: number) => (isJunto(i) ? '#0a0a0a' : '#71717a'), ease: 'power3.inOut', duration: 1, stagger: { each: 0.012, from: 'random' } },
       0.05,
     )
     tl.fromTo('.manifesto-sub', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.25 }, '>-0.1')
@@ -297,10 +302,10 @@ const year = new Date().getFullYear()
     <!-- carregamento -->
     <div v-if="showLoader" class="loader" aria-hidden="true">
       <div class="loader-inner">
-        <p class="mono loader-meta"><span>FinDuo</span><span>Lobby</span></p>
-        <p class="loader-mask"><span class="loader-title">Montando o <em>lobby</em>.</span></p>
+        <p class="loader-mask"><span class="loader-title">Montando<br />o <em>lobby</em></span></p>
+        <p class="loader-count">{{ String(progress).padStart(3, '0') }}</p>
         <div class="loader-bar"><span :style="{ width: `${progress}%` }" /></div>
-        <p class="mono loader-meta"><span>Procurando seu duo</span><span>{{ String(progress).padStart(3, '0') }} / 100</span></p>
+        <p class="label loader-meta"><span>Procurando seu duo</span><span>FinDuo</span></p>
       </div>
     </div>
 
@@ -311,14 +316,15 @@ const year = new Date().getFullYear()
         FinDuo
       </a>
       <nav class="nav-links" aria-label="Seções">
-        <a href="#como" @click.prevent="goTo('como')"><span class="mono">01</span>Como funciona</a>
-        <a href="#jogos" @click.prevent="goTo('jogos')"><span class="mono">02</span>Jogos</a>
-        <a href="#recursos" @click.prevent="goTo('recursos')"><span class="mono">03</span>Recursos</a>
-        <a href="#squad" @click.prevent="goTo('squad')"><span class="mono">04</span>Squad</a>
+        <a href="#como" @click.prevent="goTo('como')"><span class="nav-n">01</span>Como funciona</a>
+        <a href="#jogos" @click.prevent="goTo('jogos')"><span class="nav-n">02</span>Jogos</a>
+        <a href="#recursos" @click.prevent="goTo('recursos')"><span class="nav-n">03</span>Recursos</a>
+        <a href="#squad" @click.prevent="goTo('squad')"><span class="nav-n">04</span>Squad</a>
+        <a href="#mundo" @click.prevent="goTo('mundo')"><span class="nav-n">05</span>Mundo</a>
       </nav>
       <div class="nav-cta">
         <RouterLink to="/entrar" class="link">Entrar</RouterLink>
-        <RouterLink :to="SIGNUP" class="pill-btn pill-btn--sm" data-magnetic>Criar conta</RouterLink>
+        <RouterLink :to="SIGNUP" class="btn btn--sm" data-magnetic>Criar conta</RouterLink>
       </div>
     </header>
 
@@ -330,8 +336,8 @@ const year = new Date().getFullYear()
           <div class="hero-shade" aria-hidden="true" />
           <div class="frame" aria-hidden="true"><i /><i /><i /><i /></div>
 
-          <div class="hero-meta mono" data-in>
-            <span>Matchmaking social pra quem joga em grupo</span>
+          <div class="hero-meta label" data-in>
+            <span>Matchmaking pra quem joga em grupo</span>
             <span class="hero-clock"><i aria-hidden="true" />Lobby aberto · {{ clock }}</span>
           </div>
 
@@ -342,19 +348,19 @@ const year = new Date().getFullYear()
             </span>
           </h1>
 
-          <p class="hero-dive" aria-hidden="true">Tem gente do seu nível<br /><em>on agora.</em></p>
+          <p class="hero-dive" aria-hidden="true">Tem gente do<br />seu nível<br /><em>on agora</em></p>
 
           <div class="hero-bottom">
             <p class="hero-sub" data-in>
               Um deck de jogadores do seu jogo, do seu rank e do seu horário. Deu match, chama no chat e bora pra partida.
             </p>
             <div class="hero-actions" data-in>
-              <RouterLink :to="SIGNUP" class="pill-btn" data-magnetic>Criar conta grátis <span class="pill-btn-ico"><ArrowUpRight :size="16" aria-hidden="true" /></span></RouterLink>
+              <RouterLink :to="SIGNUP" class="btn" data-magnetic>Criar conta grátis <ArrowUpRight :size="18" :stroke-width="2.4" aria-hidden="true" /></RouterLink>
               <button type="button" class="link" @click="goTo('como')">Ver como funciona</button>
             </div>
           </div>
 
-          <div class="hero-foot mono" data-in>
+          <div class="hero-foot label" data-in>
             <span class="hero-games">{{ GAMES_LINE }}</span>
             <span class="hero-hint"><span class="mouse-only">Passa o mouse nos cards · </span>Rolar <ArrowDown :size="13" aria-hidden="true" /></span>
           </div>
@@ -364,10 +370,10 @@ const year = new Date().getFullYear()
       <!-- manifesto -->
       <section id="manifesto" class="manifesto" aria-label="Manifesto">
         <div class="manifesto-sticky">
-          <p class="chapter mono" data-scramble><span>—</span><b>Manifesto</b></p>
+          <p class="chapter" data-scramble><span>—</span><b>Manifesto</b></p>
           <p class="manifesto-kicker">Solo queue cansa.</p>
           <h2 class="manifesto-word" :aria-label="MANIFESTO">
-            <span v-for="(c, i) in split(MANIFESTO)" :key="i" class="ch" :class="{ 'ch--it': isJunto(i) }" aria-hidden="true">{{ c === ' ' ? ' ' : c }}</span>
+            <span v-for="(w, wi) in words(MANIFESTO)" :key="wi" class="word" aria-hidden="true"><span v-for="l in w" :key="l.i" class="ch" :class="{ 'ch--it': isJunto(l.i) }">{{ l.c }}</span></span>
           </h2>
           <p class="manifesto-sub">Gente do seu nível, no seu horário, com a mesma vibe. Sem rolar Discord atrás de time.</p>
         </div>
@@ -378,7 +384,7 @@ const year = new Date().getFullYear()
         <div class="how-sticky">
           <div class="how-track">
             <article class="panel panel--intro">
-              <p class="chapter mono" data-scramble><span>01</span><b>Como funciona</b></p>
+              <p class="chapter" data-scramble><span>01</span><b>Como funciona</b></p>
               <h2 class="title" data-lines>
                 <span class="ln"><span>Seu card,</span></span>
                 <span class="ln"><span>o deck,</span></span>
@@ -389,7 +395,7 @@ const year = new Date().getFullYear()
 
             <article class="panel panel--build">
               <div class="panel-copy">
-                <span class="panel-big" aria-hidden="true">i.</span>
+                <span class="panel-big" aria-hidden="true">01</span>
                 <h3>Monta seu card</h3>
                 <p>Jogo, rank, função, horários e se joga com mic. Leva poucos toques.</p>
               </div>
@@ -400,7 +406,7 @@ const year = new Date().getFullYear()
 
             <article class="panel panel--deck">
               <div class="panel-copy">
-                <span class="panel-big" aria-hidden="true">ii.</span>
+                <span class="panel-big" aria-hidden="true">02</span>
                 <h3>Passa pelo deck</h3>
                 <p>Jogadores e grupos que combinam com você, com o porquê da compatibilidade. Arrasta pro lado.</p>
               </div>
@@ -409,14 +415,14 @@ const year = new Date().getFullYear()
 
             <article class="panel panel--match">
               <div class="panel-copy">
-                <span class="panel-big" aria-hidden="true">iii.</span>
+                <span class="panel-big" aria-hidden="true">03</span>
                 <h3>Deu match, bora</h3>
                 <p>Abre o chat, marca a partida e entra na call. O resto é jogar.</p>
               </div>
               <div class="panel-visual match-stage">
                 <div class="match-card match-card--a"><HoloCard :player="PLAYERS[2]" /></div>
                 <div class="match-card match-card--b"><HoloCard :player="PLAYERS[3]" /></div>
-                <p class="match-word" aria-label="Deu match."><span v-for="(c, i) in split('Deu match.')" :key="i" class="ch" aria-hidden="true">{{ c === ' ' ? ' ' : c }}</span></p>
+                <p class="match-word" aria-label="Deu match"><span v-for="(w, wi) in words('Deu match')" :key="wi" class="word" aria-hidden="true"><span v-for="l in w" :key="l.i" class="ch">{{ l.c }}</span></span></p>
               </div>
             </article>
           </div>
@@ -426,18 +432,18 @@ const year = new Date().getFullYear()
 
       <!-- marquee -->
       <section class="marquee" aria-hidden="true">
-        <div class="marquee-row marquee-row--serif">
-          <span v-for="k in 2" :key="k" class="marquee-set"><template v-for="g in MARQUEE_A" :key="g + k">{{ g }}<i>✦</i></template></span>
+        <div class="marquee-row marquee-row--big">
+          <span v-for="k in 2" :key="k" class="marquee-set"><template v-for="(g, j) in MARQUEE_A" :key="g + k"><span :class="{ hollow: j % 2 }">{{ g }}</span><i /></template></span>
         </div>
-        <div class="marquee-row marquee-row--mono">
-          <span v-for="k in 2" :key="k" class="marquee-set"><template v-for="g in MARQUEE_B" :key="g + k">{{ g }}<i>/</i></template></span>
+        <div class="marquee-row marquee-row--small">
+          <span v-for="k in 2" :key="k" class="marquee-set"><template v-for="g in MARQUEE_B" :key="g + k">{{ g }}<i>+</i></template></span>
         </div>
       </section>
 
       <!-- jogos -->
       <section id="jogos" class="games">
         <div class="games-head">
-          <p class="chapter mono" data-scramble><span>02</span><b>Jogos</b></p>
+          <p class="chapter" data-scramble><span>02</span><b>Jogos</b></p>
           <h2 class="title" data-lines>
             <span class="ln"><span>Seu jogo, sua função,</span></span>
             <span class="ln"><span><em>seu jeito de jogar.</em></span></span>
@@ -450,7 +456,7 @@ const year = new Date().getFullYear()
       <!-- recursos -->
       <section id="recursos" class="features">
         <div class="features-head">
-          <p class="chapter mono" data-scramble><span>03</span><b>Recursos</b></p>
+          <p class="chapter" data-scramble><span>03</span><b>Recursos</b></p>
           <h2 class="title" data-lines>
             <span class="ln"><span>Tudo que o grupo precisa,</span></span>
             <span class="ln"><span><em>num app só.</em></span></span>
@@ -458,7 +464,7 @@ const year = new Date().getFullYear()
         </div>
         <ul class="index">
           <li v-for="f in FEATURES" :key="f.n" class="index-row" data-reveal>
-            <span class="mono index-n">{{ f.n }}</span>
+            <span class="index-n">{{ f.n }}</span>
             <h3 class="index-title">{{ f.title }}</h3>
             <p class="index-text">{{ f.text }}</p>
             <div class="index-visual" aria-hidden="true">
@@ -484,7 +490,7 @@ const year = new Date().getFullYear()
       <section id="squad" class="squad">
         <div class="squad-head">
           <div>
-            <p class="chapter mono" data-scramble><span>04</span><b>Squad</b></p>
+            <p class="chapter" data-scramble><span>04</span><b>Squad</b></p>
             <h2 class="title" data-lines>
               <span class="ln"><span>Monta sua squad.</span></span>
               <span class="ln"><span><em>Pendura no fio.</em></span></span>
@@ -495,21 +501,34 @@ const year = new Date().getFullYear()
         <div data-cursor="vira"><HangingBadges /></div>
       </section>
 
+      <!-- globo: regiões de servidor e jogadores -->
+      <section id="mundo" class="world">
+        <div class="world-head">
+          <p class="chapter" data-scramble><span>05</span><b>Mundo</b></p>
+          <h2 class="title" data-lines>
+            <span class="ln"><span>Do seu bairro</span></span>
+            <span class="ln"><span><em>pro servidor.</em></span></span>
+          </h2>
+          <p class="world-text" data-reveal>O match leva em conta a região do servidor e o seu ping.<span class="mouse-only"> Arrasta o globo pra girar.</span></p>
+        </div>
+        <div data-cursor="gira"><GlobeSection /></div>
+      </section>
+
       <!-- chamada final -->
       <section class="cta">
         <canvas ref="ctaCanvas" class="cta-canvas" aria-hidden="true" />
-        <p class="chapter mono" data-scramble><span>—</span><b>Fim da fila</b></p>
-        <p class="cta-word" aria-hidden="true"><span v-for="(c, i) in split('Bora')" :key="i" class="ch">{{ c }}</span><em class="ch">?</em></p>
+        <p class="chapter" data-scramble><span>—</span><b>Fim da fila</b></p>
+        <p class="cta-word" aria-hidden="true"><span v-for="(c, i) in split('Bora')" :key="i" class="ch">{{ c }}</span><span class="ch cta-q">?</span></p>
         <h2 class="visually-hidden">Bora jogar?</h2>
         <p class="cta-sub">Monta seu card e acha seu duo hoje. É grátis pra começar.</p>
         <div class="hero-actions">
-          <RouterLink :to="SIGNUP" class="pill-btn" data-magnetic>Criar minha conta <span class="pill-btn-ico"><ArrowUpRight :size="16" aria-hidden="true" /></span></RouterLink>
+          <RouterLink :to="SIGNUP" class="btn" data-magnetic>Criar minha conta <ArrowUpRight :size="18" :stroke-width="2.4" aria-hidden="true" /></RouterLink>
           <RouterLink to="/entrar" class="link">Já tenho conta</RouterLink>
         </div>
       </section>
     </main>
 
-    <footer class="foot mono">
+    <footer class="foot label">
       <span class="brand"><span class="mark" aria-hidden="true"><i /><i /></span>FinDuo</span>
       <p>Jogadores desta página são de demonstração. {{ Object.values(GAME_NAMES).join(', ') }} são marcas das respectivas empresas.</p>
       <p>© {{ year }}</p>
@@ -519,19 +538,24 @@ const year = new Date().getFullYear()
 
 <style scoped>
 .landing {
-  --bg: #0c0b0e;
-  --fg: #ecebe6;
-  --fg-2: #a9a7a1;
-  --fg-3: #6f6d68;
-  --rule: rgb(236 235 230 / 0.12);
-  --purple: #7c3aed;
-  --lilac: #b9a3f5;
-  --paper: #e9e6df;
-  --paper-ink: #121115;
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
-  --sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --bg: #0a0a0a;
+  --bg-2: #141414;
+  --fg: #f4f4f5;
+  --fg-2: #a1a1aa;
+  --fg-3: #5f5f68;
+  --rule: rgb(255 255 255 / 0.1);
+  --accent: #a6ff00;
+  --accent-hi: #a6ff00;
+  --accent-deep: #3f3f46;
+  --live: #a6ff00;
+  --light: #d9d9db;
+  --ink: #0a0a0a;
+  --display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --edge: clamp(1.25rem, 4vw, 3.5rem);
+  /* canto cortado: assinatura de HUD de jogo */
+  --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 
   position: relative;
   width: 100%;
@@ -539,77 +563,71 @@ const year = new Date().getFullYear()
   color: var(--fg);
   font-family: var(--sans);
   font-size: 1rem;
-  letter-spacing: -0.005em;
   overflow-x: clip;
 }
-.landing ::selection { background: var(--purple); color: #fff; }
-.mono { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0; font-weight: 400; }
-em { font-style: italic; }
+.landing ::selection { background: var(--accent); color: var(--ink); }
+/* rótulo curto: grotesca condensada em negrito, sem espaçamento extra */
+.label { font-family: var(--mono); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+em { font-style: normal; }
 
 /* ---------- peças reutilizadas ---------- */
-.chapter { display: flex; align-items: center; gap: 0.9rem; color: var(--fg-3); margin-bottom: 1.6rem; }
-.chapter span { color: var(--purple); }
-.chapter b { font-weight: 400; }
-.chapter::after { content: ""; flex: 0 0 3rem; height: 1px; background: currentColor; opacity: 0.5; }
+.chapter { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.6rem; font-family: var(--mono); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-2); }
+.chapter span { display: inline-grid; place-items: center; min-width: 2.2rem; height: 1.6rem; padding: 0 0.4rem; background: var(--accent); color: var(--ink); font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-weight: 800; font-size: 0.95rem; }
+.chapter b { font-weight: 700; }
 .title {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 6vw, 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+  line-height: 0.95;
+  text-transform: uppercase;
   color: inherit;
 }
-.title em { color: var(--lilac); }
-.ln { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.title em { color: var(--accent-hi); }
+.ln { display: block; overflow: hidden; padding-bottom: 0.04em; margin-bottom: -0.04em; }
 .ln > span { display: inline-block; transform-origin: 0 100%; }
 
-.pill-btn {
-  display: inline-flex; align-items: center; gap: 0.8rem;
-  height: 3.1rem;
-  padding: 0 0.4rem 0 1.4rem;
-  border-radius: var(--radius-full);
-  background: var(--purple);
-  color: #fff;
-  font-weight: 500;
-  font-size: 0.95rem;
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  height: 3.4rem;
+  padding: 0 1.6rem;
+  background: var(--accent);
+  color: var(--ink);
+  clip-path: var(--cut);
+  font-family: var(--sans); font-stretch: 72%; font-weight: 800; font-size: 1.05rem; text-transform: uppercase;
   text-decoration: none;
-  transition: background-color 250ms;
+  overflow: hidden;
+  isolation: isolate;
 }
-.pill-btn:hover { background: #6d28d9; }
-.pill-btn-ico {
-  display: grid; place-items: center;
-  width: 2.3rem; height: 2.3rem;
-  border-radius: 50%;
-  background: #fff; color: var(--purple);
-  transition: rotate 350ms var(--ease-out);
-}
-.pill-btn:hover .pill-btn-ico { rotate: 45deg; }
-.pill-btn--sm { height: 2.4rem; padding: 0 1.1rem; font-size: 0.875rem; }
+/* preenchimento branco que entra da esquerda no hover */
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; transform: translateX(-101%); transition: transform 380ms cubic-bezier(0.7, 0, 0.2, 1); }
+.btn:hover { color: var(--ink); }
+.btn:hover::before { transform: none; }
+.btn svg { transition: transform 380ms cubic-bezier(0.7, 0, 0.2, 1); }
+.btn:hover svg { transform: rotate(45deg); }
+.btn--sm { height: 2.6rem; padding: 0 1.15rem; font-size: 0.9rem; --cut: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
 .link {
   position: relative;
   padding: 0.3rem 0;
   border: 0; background: none;
   color: var(--fg);
-  font: inherit; font-size: 0.95rem;
+  font-family: var(--sans); font-stretch: 72%; font-weight: 700; font-size: 0.95rem; text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
-.link::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
-  background: currentColor; opacity: 0.4;
-}
-.link:hover::after { opacity: 1; animation: underline 600ms var(--ease-out); }
-@keyframes underline { 0% { transform: scaleX(1); transform-origin: right; } 49% { transform: scaleX(0); transform-origin: right; } 50% { transform: scaleX(0); transform-origin: left; } 100% { transform: scaleX(1); transform-origin: left; } }
+.link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0.3); transform-origin: left; transition: transform 350ms cubic-bezier(0.7, 0, 0.2, 1); }
+.link:hover::after { transform: scaleX(1); }
 
 /* ---------- loader ---------- */
 .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg); clip-path: inset(0 0 0 0); }
-.loader-inner { display: grid; gap: 0.9rem; width: min(30rem, 84vw); }
-.loader-meta { display: flex; justify-content: space-between; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.loader-inner { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 2rem; width: min(40rem, 86vw); }
 .loader-mask { overflow: hidden; }
-.loader-title { display: block; font-family: var(--serif); font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 1; letter-spacing: -0.02em; }
-.loader-title em { color: var(--lilac); }
-.loader-bar { height: 1px; background: var(--rule); }
-.loader-bar span { display: block; height: 100%; background: var(--fg); }
+.loader-title { display: block; font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: clamp(2rem, 5.6vw, 3.6rem); line-height: 0.92; text-transform: uppercase; }
+.loader-title em { color: var(--accent-hi); }
+.loader-count { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: clamp(2rem, 5.6vw, 3.6rem); line-height: 0.92; color: var(--accent); font-variant-numeric: tabular-nums; }
+.loader-bar { grid-column: 1 / -1; height: 4px; background: var(--rule); }
+.loader-bar span { display: block; height: 100%; background: var(--accent); }
+.loader-meta { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--fg-3); }
 
 /* ---------- topo ---------- */
 .nav {
@@ -618,18 +636,18 @@ em { font-style: italic; }
   padding: 1.1rem var(--edge);
   transition: background-color 400ms, backdrop-filter 400ms, padding 400ms;
 }
-.nav--solid { background: rgb(12 11 14 / 0.72); backdrop-filter: blur(16px); padding-block: 0.75rem; box-shadow: 0 1px 0 var(--rule); }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; color: var(--fg); }
-.mark { position: relative; width: 20px; height: 20px; }
-.mark i { position: absolute; width: 12px; height: 16px; border-radius: 3px; }
-.mark i:first-child { left: 0; top: 2px; background: #3b1a7a; rotate: -10deg; }
-.mark i:last-child { right: 0; top: 0; background: var(--purple); rotate: 8deg; }
-.nav-links { display: flex; gap: 1.9rem; }
-.nav-links a { display: inline-flex; align-items: baseline; gap: 0.4rem; color: var(--fg-2); text-decoration: none; font-size: 0.875rem; transition: color 200ms; }
-.nav-links a .mono { color: var(--fg-3); font-size: 0.65rem; }
+.nav--solid { background: rgb(10 10 10 / 0.8); backdrop-filter: blur(14px); padding-block: 0.7rem; box-shadow: 0 1px 0 var(--rule); }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: 1.45rem; line-height: 1; text-transform: uppercase; text-decoration: none; color: var(--fg); }
+.mark { position: relative; width: 22px; height: 22px; }
+.mark i { position: absolute; width: 13px; height: 17px; clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); }
+.mark i:first-child { left: 0; top: 3px; background: var(--accent-deep); rotate: -10deg; }
+.mark i:last-child { right: 0; top: 0; background: var(--accent); rotate: 8deg; }
+.nav-links { display: flex; gap: 1.8rem; }
+.nav-links a { display: inline-flex; align-items: baseline; gap: 0.35rem; color: var(--fg-2); text-decoration: none; font-stretch: 72%; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; transition: color 200ms; }
+.nav-n { color: var(--accent-hi); font-family: var(--mono); font-size: 0.68rem; }
 .nav-links a:hover { color: var(--fg); }
 .nav-cta { display: flex; justify-content: flex-end; align-items: center; gap: 1.3rem; }
-.nav-cta .link { font-size: 0.875rem; }
+.nav-cta .link { font-size: 0.9rem; }
 @media (max-width: 60rem) {
   .nav { grid-template-columns: 1fr auto; }
   .nav-links { display: none; }
@@ -647,85 +665,90 @@ em { font-style: italic; }
   padding: 6.5rem var(--edge) 1.4rem;
   overflow: hidden;
   isolation: isolate;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
-/* sombra à esquerda pro texto ler bem por cima dos cards */
+/* escurece atrás do texto pra ler por cima dos cards */
 .hero-shade {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(12 11 14 / 0.75) 0%, rgb(12 11 14 / 0.25) 45%, transparent 70%),
+    linear-gradient(90deg, rgb(10 10 10 / 0.8) 0%, rgb(10 10 10 / 0.3) 45%, transparent 70%),
     linear-gradient(to top, var(--bg) 0%, transparent 28%);
 }
 .frame { position: absolute; inset: 5.2rem calc(var(--edge) - 0.6rem) 4.2rem; pointer-events: none; }
-.frame i { position: absolute; width: 14px; height: 14px; border: 1px solid var(--fg-3); }
-.frame i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
-.frame i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
-.frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
-.frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+.frame i { position: absolute; width: 18px; height: 18px; border: 1px solid var(--accent); }
+.frame i:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.frame i:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.frame i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.frame i:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
 .hero-meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--fg-2); }
-.hero-clock { display: inline-flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
-.hero-clock i { width: 6px; height: 6px; border-radius: 50%; background: var(--lilac); animation: blink 2.4s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: 0.25; } }
+.hero-clock { display: inline-flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; color: var(--fg); }
+.hero-clock i { width: 8px; height: 8px; background: var(--live); box-shadow: 0 0 12px var(--live); animation: blink 1.6s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
 .hero-title {
   align-self: center;
   justify-self: start;
   display: grid;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(4.2rem, 13vw, 12.5rem);
-  line-height: 0.86;
-  letter-spacing: -0.035em;
+  font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em;
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 9rem);
+  line-height: 0.9;
+  text-transform: uppercase;
   pointer-events: none;
 }
-.hero-line { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; perspective: 800px; }
+.hero-line { display: block; overflow: hidden; padding-top: 0.04em; perspective: 800px; }
 .ch { display: inline-block; will-change: transform; transform-origin: 50% 100%; }
-.hero-word { font-style: italic; color: var(--lilac); padding-left: 0.04em; }
-.hero-dot { color: var(--purple); font-style: normal; }
+.word { display: inline-block; white-space: nowrap; }
+.word + .word { margin-left: 0.2em; }
+.hero-word { color: var(--accent-hi); }
+.hero-dot { color: #fff; }
 .hero-dive {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  width: max-content; max-width: 90vw;
+  width: max-content; max-width: 92vw;
   text-align: center;
-  font-family: var(--serif);
-  font-size: clamp(2.6rem, 7vw, 6.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em;
+  font-size: clamp(2rem, 5.4vw, 5rem);
+  line-height: 0.92;
+  text-transform: uppercase;
   opacity: 0;
   pointer-events: none;
-  text-shadow: 0 0 60px rgb(12 11 14 / 0.9);
 }
-.hero-dive em { color: var(--lilac); }
+.hero-dive em { display: inline-block; margin-top: 0.08em; padding: 0.02em 0.18em 0; background: var(--accent); color: var(--ink); }
 .hero-bottom { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; }
-.hero-sub { max-width: 26rem; color: var(--fg-2); font-size: 1.02rem; line-height: 1.55; }
+.hero-sub { max-width: 26rem; color: var(--fg-2); font-size: 1.05rem; line-height: 1.5; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; }
-.hero-foot { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.1rem; border-top: 1px solid var(--rule); color: var(--fg-3); }
+.hero-foot { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--fg-3); }
 .hero-games { min-width: 0; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-.hero-hint { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; }
-.hero-hint svg { animation: bob 2s ease-in-out infinite; }
+.hero-hint { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; color: var(--fg-2); }
+.hero-hint svg { animation: bob 1.4s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 3px; } }
 @media (max-width: 40rem) {
   .hero { padding-top: 5.5rem; }
   .hero-meta span:first-child { display: none; }
   .hero-title { align-self: end; }
   .frame { display: none; }
-  .hero-shade { background: linear-gradient(to top, var(--bg) 0%, rgb(12 11 14 / 0.6) 45%, transparent 75%); }
+  .hero-shade { background: linear-gradient(to top, var(--bg) 0%, rgb(10 10 10 / 0.65) 45%, transparent 75%); }
 }
 
 /* ---------- manifesto ---------- */
-.manifesto { position: relative; height: 260vh; background: var(--paper); color: var(--paper-ink); }
+.manifesto { position: relative; height: 260vh; background: var(--light); color: var(--ink); }
 .manifesto-sticky {
   position: sticky; top: 0;
   height: 100svh;
-  display: grid; place-content: center; justify-items: center; gap: 1.4rem;
+  display: grid; place-content: center; justify-items: center; gap: 1.6rem;
   padding: 0 var(--edge);
   overflow: hidden;
   text-align: center;
   perspective: 900px;
 }
-.manifesto .chapter { position: absolute; top: 5.5rem; left: var(--edge); margin: 0; color: #8a857c; }
-.manifesto-kicker { font-size: 1.05rem; color: #57534e; }
-.manifesto-word { font-family: var(--serif); font-weight: 400; font-size: clamp(3.6rem, 12.5vw, 12rem); line-height: 0.95; letter-spacing: -0.035em; transform-style: preserve-3d; }
-.ch--it { font-style: italic; }
-.manifesto-sub { max-width: 28rem; color: #57534e; }
+.manifesto .chapter { position: absolute; top: 5.5rem; left: var(--edge); margin: 0; color: #3f3f46; }
+.manifesto .chapter span { background: var(--ink); color: var(--accent); }
+.manifesto-kicker { font-family: var(--mono); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; color: #52525b; }
+.manifesto-word { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-weight: 800; font-size: clamp(2.4rem, 8vw, 8rem); line-height: 0.9; text-transform: uppercase; transform-style: preserve-3d; }
+.manifesto-sub { max-width: 28rem; color: rgb(10 10 10 / 0.8); font-size: 1.05rem; font-weight: 500; }
 
 /* ---------- como funciona (horizontal) ---------- */
 .how-wrap { position: relative; height: 420vh; }
@@ -745,19 +768,18 @@ em { font-style: italic; }
   overflow: hidden;
 }
 .panel--intro { width: 80vw; grid-template-columns: 1fr; align-content: center; }
-.panel--intro .title { font-size: clamp(3.4rem, 9vw, 8.5rem); }
-.panel-text { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 2rem; color: var(--fg-2); }
+.panel--intro .title { font-size: clamp(2.6rem, 6.6vw, 6.4rem); }
+.panel-text { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 2rem; color: var(--fg-2); font-stretch: 72%; font-weight: 700; text-transform: uppercase; }
 .panel-copy { display: grid; gap: 1rem; max-width: 28rem; }
 .panel-big {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(6rem, 16vw, 15rem);
-  line-height: 0.8;
+  font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em;
+  font-size: clamp(4rem, 11vw, 10rem);
+  line-height: 0.85;
   color: transparent;
-  -webkit-text-stroke: 1px var(--lilac);
+  -webkit-text-stroke: 2px var(--accent-hi);
 }
-.panel-copy h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1; letter-spacing: -0.02em; }
-.panel-copy p { color: var(--fg-2); }
+.panel-copy h3 { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-weight: 800; font-size: clamp(1.8rem, 3.2vw, 3rem); line-height: 0.95; text-transform: uppercase; }
+.panel-copy p { color: var(--fg-2); font-size: 1.05rem; }
 .panel-visual { display: grid; place-items: center; height: 100%; min-height: 0; }
 .build-stage, .match-stage { perspective: 1200px; }
 .build-card { width: min(18rem, 60vw); transform-style: preserve-3d; }
@@ -767,90 +789,95 @@ em { font-style: italic; }
 .match-card--b { translate: 48% 0; }
 .match-word {
   position: relative; z-index: 2;
-  font-family: var(--serif); font-style: italic;
-  font-size: clamp(3.5rem, 8vw, 7.5rem);
-  line-height: 1;
+  font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em;
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  line-height: 0.92;
+  text-align: center;
+  text-transform: uppercase;
   color: #fff;
-  text-shadow: 0 10px 40px rgb(124 58 237 / 0.8);
+  text-shadow: 0.05em 0.05em 0 var(--ink);
   perspective: 600px;
   pointer-events: none;
 }
-.how-progress { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.6rem; height: 1px; background: var(--rule); }
-.how-progress span { display: block; height: 100%; background: var(--lilac); transform: scaleX(0); transform-origin: left; }
+.how-progress { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.6rem; height: 3px; background: var(--rule); }
+.how-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 48rem) {
   .panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 1rem; padding-top: 5rem; }
   .panel--intro { width: 100vw; }
-  .panel-big { font-size: 4.5rem; }
+  .panel-big { font-size: 3.2rem; -webkit-text-stroke-width: 1.5px; }
   .panel-copy { gap: 0.5rem; }
   .build-card { width: 13rem; }
   .match-card { width: 10rem; }
 }
 
 /* ---------- marquee ---------- */
-.marquee { padding: clamp(3rem, 7vw, 5rem) 0; overflow: hidden; border-block: 1px solid var(--rule); }
+.marquee { padding: clamp(2.5rem, 6vw, 4.5rem) 0; overflow: hidden; border-block: 1px solid var(--rule); }
 .marquee-row { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
 .marquee-set { display: inline-flex; align-items: center; }
-.marquee-row--serif { font-family: var(--serif); font-style: italic; font-size: clamp(3.5rem, 9vw, 8rem); line-height: 1.05; color: var(--fg); }
-.marquee-row--serif i { font-style: normal; font-size: 0.35em; color: var(--purple); margin: 0 0.6em; }
-.marquee-row--mono { font-family: var(--mono); font-size: clamp(0.9rem, 1.6vw, 1.25rem); color: var(--fg-3); margin-top: 1rem; }
-.marquee-row--mono i { font-style: normal; color: var(--purple); margin: 0 1.2em; }
+.marquee-row--big { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: clamp(2.6rem, 6vw, 5.8rem); line-height: 1.1; text-transform: uppercase; color: var(--fg); }
+.marquee-row--big .hollow { color: transparent; -webkit-text-stroke: 2px var(--fg); }
+.marquee-row--big i { width: 0.28em; height: 0.28em; margin: 0 0.45em; background: var(--accent); rotate: 45deg; }
+.marquee-row--small { font-stretch: 72%; font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.4rem); text-transform: uppercase; color: var(--fg-3); margin-top: 1rem; }
+.marquee-row--small i { font-style: normal; color: var(--accent-hi); margin: 0 1em; }
 
 /* ---------- jogos ---------- */
-.games { padding: clamp(5rem, 10vw, 8rem) var(--edge) var(--edge); background: var(--purple); color: #fff; }
-.games .chapter, .games .chapter span { color: rgb(255 255 255 / 0.7); }
-.games .title em { color: #ddd6fe; }
+.games { padding: clamp(5rem, 10vw, 8rem) var(--edge) var(--edge); background: var(--accent); color: var(--ink); }
+.games .chapter { color: rgb(10 10 10 / 0.75); }
+.games .chapter span { background: var(--ink); color: var(--accent); }
+.games .title em { color: transparent; -webkit-text-stroke: 2px var(--ink); }
 .games-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 3rem; margin-bottom: 3rem; }
 .games-head .chapter { grid-column: 1 / -1; margin: 0; }
-.games-text { max-width: 19rem; color: rgb(255 255 255 / 0.8); font-size: 0.95rem; }
+.games-text { max-width: 19rem; color: rgb(10 10 10 / 0.75); font-size: 1rem; }
 @media (max-width: 48rem) { .games-head { grid-template-columns: 1fr; } }
 
 /* ---------- recursos ---------- */
-.features { padding: clamp(6rem, 13vw, 10rem) var(--edge); max-width: 86rem; margin: 0 auto; }
+.features { padding: clamp(6rem, 13vw, 10rem) var(--edge); max-width: 90rem; margin: 0 auto; }
 .features-head { margin-bottom: 3.5rem; }
 .index { list-style: none; margin: 0; padding: 0; }
 .index-row {
   --line: 1;
   position: relative;
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 15rem);
+  grid-template-columns: 3.5rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 15rem);
   align-items: center;
   gap: 1.5rem;
-  padding: 1.6rem 0;
+  padding: 1.7rem 0;
+  transition: background-color 300ms;
 }
 .index-row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rule); transform: scaleX(var(--line)); transform-origin: left; }
 .index-row:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); }
-.index-n { color: var(--fg-3); }
-.index-title { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.05; letter-spacing: -0.015em; transition: color 300ms, transform 500ms var(--ease-out); }
-.index-text { color: var(--fg-2); font-size: 0.95rem; max-width: 24rem; }
-.index-row:hover .index-title { color: var(--lilac); font-style: italic; transform: translateX(0.4rem); }
-.index-row:hover .index-n { color: var(--purple); }
-.index-visual { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; font-size: 0.8rem; color: var(--fg-2); }
+.index-n { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: 1.5rem; color: var(--fg-3); transition: color 300ms; }
+.index-title { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-weight: 800; font-size: clamp(1.4rem, 2.4vw, 2.1rem); line-height: 1; text-transform: uppercase; transition: color 300ms, transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.index-text { color: var(--fg-2); font-size: 0.98rem; max-width: 24rem; }
+.index-row:hover .index-title { color: var(--accent-hi); transform: translateX(0.5rem); }
+.index-row:hover .index-n { color: var(--accent-hi); }
+.index-visual { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; font-size: 0.82rem; color: var(--fg-2); }
 .now { display: flex; align-items: center; gap: 0.5rem; width: 100%; justify-content: flex-end; }
-.now img { width: 1.3rem; height: 1.3rem; border-radius: 50%; object-fit: cover; filter: grayscale(1); }
-.now b { font-weight: 500; color: var(--fg); }
-.now em { font-family: var(--mono); font-style: normal; font-size: 0.68rem; color: var(--lilac); min-width: 5.6rem; text-align: right; }
-.now em.busy { color: #d6a35c; }
+.now img { width: 1.4rem; height: 1.4rem; object-fit: cover; filter: grayscale(1); clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); }
+.now b { font-weight: 700; color: var(--fg); }
+.now em { font-stretch: 72%; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; color: var(--live); min-width: 5.6rem; text-align: right; }
+.now em.busy { color: #ffb02e; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; width: 11rem; }
-.week i { height: 0.8rem; background: rgb(236 235 230 / 0.07); }
-.week i.a { background: rgb(124 58 237 / 0.55); }
-.week i.b { background: rgb(185 163 245 / 0.3); }
-.week i.a.b { background: var(--fg); }
+.week i { height: 0.8rem; background: rgb(255 255 255 / 0.07); }
+.week i.a { background: rgb(166 255 0 / 0.55); }
+.week i.b { background: rgb(255 255 255 / 0.25); }
+.week i.a.b { background: var(--live); }
 .emojis { display: flex; gap: 0.3rem; }
-.emojis span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--rule); border-radius: 50%; font-size: 1rem; }
-.rep { display: flex; align-items: baseline; gap: 0.6rem; }
-.rep b { font-family: var(--serif); font-weight: 400; font-size: 2rem; color: var(--fg); line-height: 1; }
-.rep span { font-family: var(--mono); font-size: 0.68rem; max-width: 9rem; }
+.emojis span { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; background: var(--bg-2); border: 1px solid var(--rule); font-size: 1rem; }
+.rep { display: flex; align-items: center; gap: 0.7rem; }
+.rep b { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-weight: 800; font-size: 2.4rem; color: var(--fg); line-height: 1; }
+.rep span { font-stretch: 72%; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; max-width: 9rem; }
 .bubbles { display: grid; gap: 0.3rem; justify-items: end; }
-.bubbles span { padding: 0.3rem 0.7rem; border: 1px solid var(--rule); border-radius: 999px; }
-.bubbles .me { background: var(--purple); border-color: var(--purple); color: #fff; }
+.bubbles span { padding: 0.35rem 0.75rem; background: var(--bg-2); border: 1px solid var(--rule); }
+.bubbles .me { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .toggles { display: grid; gap: 0.4rem; }
 .toggles span { display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; }
-.toggles i { position: relative; width: 1.9rem; height: 1.05rem; border-radius: 999px; border: 1px solid var(--rule); }
-.toggles i::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.05rem - 6px); aspect-ratio: 1; border-radius: 50%; background: var(--fg-3); }
-.toggles i.on { background: var(--purple); border-color: var(--purple); }
-.toggles i.on::after { left: auto; right: 2px; background: #fff; }
+.toggles i { position: relative; width: 2rem; height: 1.1rem; border: 1px solid var(--rule); background: var(--bg-2); }
+.toggles i::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.1rem - 6px); aspect-ratio: 1; background: var(--fg-3); }
+.toggles i.on { background: var(--accent); border-color: var(--accent); }
+.toggles i.on::after { left: auto; right: 2px; background: var(--ink); }
 @media (max-width: 60rem) {
-  .index-row { grid-template-columns: 2.5rem 1fr; gap: 0.5rem 1rem; }
+  .index-row { grid-template-columns: 2.8rem 1fr; gap: 0.5rem 1rem; }
   .index-text, .index-visual { grid-column: 2; justify-content: flex-start; }
   .now, .toggles span { justify-content: flex-start; }
   .bubbles { justify-items: start; }
@@ -858,11 +885,18 @@ em { font-style: italic; }
 }
 
 /* ---------- squad ---------- */
-.squad { padding: clamp(5rem, 10vw, 8rem) var(--edge) 2rem; background: var(--paper); color: var(--paper-ink); overflow: hidden; }
-.squad .chapter { color: #8a857c; }
-.squad .title em { color: var(--purple); }
+.squad { padding: clamp(5rem, 10vw, 8rem) var(--edge) 2rem; background: var(--light); color: var(--ink); overflow: hidden; }
+.squad .chapter { color: #3f3f46; }
+.squad .title em { color: transparent; -webkit-text-stroke: 2px var(--ink); }
 .squad-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
-.squad-text { max-width: 19rem; color: #57534e; font-size: 0.95rem; }
+.squad-text { max-width: 19rem; color: #3f3f46; font-size: 1rem; }
+
+/* ---------- mundo ---------- */
+.world { padding: clamp(5rem, 10vw, 8rem) var(--edge); border-top: 1px solid var(--rule); background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px); background-size: 64px 64px; }
+.world-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 3rem; margin-bottom: 3rem; }
+.world-head .chapter { grid-column: 1 / -1; margin: 0; }
+.world-text { max-width: 19rem; color: var(--fg-2); font-size: 1rem; }
+@media (max-width: 48rem) { .world-head { grid-template-columns: 1fr; } }
 
 /* ---------- final ---------- */
 .cta {
@@ -876,15 +910,13 @@ em { font-style: italic; }
   isolation: isolate;
 }
 .cta-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.cta .chapter { margin: 0; color: rgb(236 235 230 / 0.7); }
-.cta .chapter::after { display: none; }
-.cta-word { font-family: var(--serif); font-size: clamp(7rem, 28vw, 24rem); line-height: 0.82; letter-spacing: -0.04em; overflow: hidden; padding: 0 0.14em 0.08em; perspective: 900px; }
-.cta-word em { color: var(--lilac); }
-.cta-sub { font-size: 1.05rem; color: var(--fg); }
+.cta .chapter { margin: 0; color: rgb(255 255 255 / 0.8); }
+.cta-word { font-family: var(--display); font-stretch: 125%; letter-spacing: -0.03em; font-size: clamp(4.5rem, 19vw, 17rem); line-height: 0.88; text-transform: uppercase; overflow: hidden; padding: 0.04em 0.06em 0; perspective: 900px; }
+.cta-q { color: var(--accent-hi); }
+.cta-sub { font-size: 1.1rem; color: var(--fg); }
 .cta .hero-actions { justify-content: center; }
 
-.foot { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2rem; padding: 1.6rem var(--edge) 2rem; border-top: 1px solid var(--rule); color: var(--fg-3); }
-.foot .brand { font-family: var(--sans); font-size: 0.95rem; }
+.foot { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2rem; padding: 1.6rem var(--edge) 2rem; border-top: 1px solid var(--rule); color: var(--fg-3); font-weight: 600; text-transform: none; font-stretch: 85%; }
 @media (max-width: 48rem) { .foot { grid-template-columns: 1fr; gap: 0.8rem; } }
 
 @media (pointer: coarse) { .mouse-only { display: none; } }
@@ -895,11 +927,12 @@ em { font-style: italic; }
   .hero-dive { display: none; }
   .manifesto { height: auto; }
   .manifesto-sticky { position: static; height: auto; padding-block: 8rem; }
-  .manifesto-word .ch--it { color: var(--purple); }
+  .manifesto-word .ch--it { color: var(--ink); }
   .how-wrap { height: auto; }
   .how-sticky { position: static; height: auto; overflow: visible; }
   .how-track { flex-direction: column; width: 100%; }
   .panel { width: 100%; height: auto; min-height: 80svh; border-right: 0; border-bottom: 1px solid var(--rule); }
   .hero-clock i, .hero-hint svg { animation: none; }
+  .btn::before, .btn svg { transition: none; }
 }
 </style>

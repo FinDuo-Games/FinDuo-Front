@@ -8,6 +8,8 @@ import { cancelSims } from '@/services/local/simulator'
 import { openMatchConversation } from '@/services/messages.service'
 import { notify } from '@/services/notifications.service'
 import { cardById, compatWithCard, matchableOfCard } from '@/services/users.service'
+import { remote, swipe as remoteSwipe } from '@/services/remote/players'
+import { isRemoteId } from '@/services/remote/sync'
 
 const matchedIds = () => new Set(db.conversations.filter((c) => c.kind === 'match').map((c) => c.peerId))
 
@@ -15,7 +17,7 @@ const matchedIds = () => new Set(db.conversations.filter((c) => c.kind === 'matc
 export function deck(filters: DeckFilters = {}): DeckEntry[] {
   const ctx = { decided: new Set(Object.keys(db.decisions)), matched: matchedIds(), blocked: new Set(db.blocked) }
   const entries: DeckEntry[] = []
-  for (const card of CARDS) {
+  for (const card of [...remote.cards, ...CARDS]) {
     if (excluded(card, ctx)) continue
     const matchable = matchableOfCard(card)
     if (!passesFilters(card, matchable, filters)) continue
@@ -28,6 +30,12 @@ export function deck(filters: DeckFilters = {}): DeckEntry[] {
 export function decide(card: Card, decision: Decision, now = Date.now()): Card | null {
   db.decisions[card.id] = decision
   db.history.push(card.id)
+  if (isRemoteId(card.id)) {
+    void remoteSwipe(card.id, decision === 'like').then((r) => {
+      if (r === 'limit') notify('matches', 'Limite diário de swipes', 'Você chegou ao limite de hoje. Volte amanhã ou assine o Plus.', { now: Date.now() })
+    })
+    return null
+  }
   if (decision === 'like' && card.likesYou && !matchedIds().has(card.id)) {
     openMatchConversation(card.id, now)
     notify('matches', 'Deu match!', `${card.name} também quer jogar com você.`, { link: `/matches/${card.id}`, actorId: card.members[0]?.id, now })

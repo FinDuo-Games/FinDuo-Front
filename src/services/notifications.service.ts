@@ -1,4 +1,4 @@
-/** Central de notificações local. Push real fica pro back; aqui só a lista e as preferências. */
+/** Central de notificações: lista e preferências. Com back, o push no aparelho fica em `services/remote/push.ts`. */
 import { uid } from '@/domain/hash'
 import type { AppNotification, NotifCategory } from '@/domain/types'
 import type { NotificationsService } from '@/services/contracts'

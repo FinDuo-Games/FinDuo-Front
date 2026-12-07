@@ -29,7 +29,7 @@ const emailError = computed(() => {
 })
 const passwordError = computed(() => {
   if (!password.value) return 'Digite sua senha.'
-  if (mode.value === 'criar' && password.value.length < 6) return 'Use pelo menos 6 caracteres.'
+  if (mode.value === 'criar' && password.value.length < 8) return 'Use pelo menos 8 caracteres.'
   return ''
 })
 const nickError = computed(() => {
@@ -59,9 +59,11 @@ async function submit() {
   }
   loading.value = true
   try {
-    await store.signIn(email.value, mode.value === 'criar' ? nick.value : undefined)
+    await store.signIn(email.value, mode.value === 'criar' ? nick.value : undefined, undefined, password.value)
     const back = typeof route.query.volta === 'string' && route.query.volta.startsWith('/') ? route.query.volta : '/'
     router.replace(mode.value === 'criar' ? '/bem-vindo' : back)
+  } catch (e) {
+    notice.value = e instanceof Error ? e.message : 'Não deu pra entrar. Tente de novo.'
   } finally {
     loading.value = false
   }
@@ -114,7 +116,7 @@ async function submit() {
               <input
                 id="password" v-model="password" class="input" :type="showPassword ? 'text' : 'password'"
                 :autocomplete="mode === 'criar' ? 'new-password' : 'current-password'"
-                :placeholder="mode === 'criar' ? 'Mínimo 6 caracteres' : 'Sua senha'"
+                :placeholder="mode === 'criar' ? 'Mínimo 8 caracteres' : 'Sua senha'"
                 :aria-invalid="tried && !!passwordError" aria-describedby="password-err"
               />
               <button type="button" class="eye" :aria-label="showPassword ? 'Esconder senha' : 'Mostrar senha'" @click="showPassword = !showPassword">

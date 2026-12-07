@@ -6,6 +6,8 @@ import SwipeCard from '@/features/discover/SwipeCard.vue'
 import FiltersSheet from '@/features/discover/FiltersSheet.vue'
 import HistorySheet from '@/features/discover/HistorySheet.vue'
 import PlusSheet from '@/features/plus/PlusSheet.vue'
+import DeckAdCard from '@/features/discover/DeckAdCard.vue'
+import { showsAdAfter } from '@/domain/plans'
 import Avatar from '@/shared/components/Avatar.vue'
 import { gameById } from '@/domain/games'
 import { countFilters, type DeckFilters } from '@/domain/deck'
@@ -70,7 +72,21 @@ const returning = ref<{ id: string; from: 'like' | 'pass' } | null>(null)
 const matched = ref<Card | null>(null)
 const status = ref('')
 
+/* plano grátis: anúncio a cada 10 swipes. A contagem fica no aparelho pra recarregar a página não zerar. */
+const SWIPES_KEY = 'finduo:deck-swipes'
+let swipes = Number(localStorage.getItem(SWIPES_KEY)) || 0
+const adOpen = ref(false)
+function countSwipe() {
+  swipes += 1
+  localStorage.setItem(SWIPES_KEY, String(swipes))
+  if (showsAdAfter(store.plan, swipes)) adOpen.value = true
+}
+function closeAd() {
+  adOpen.value = false
+}
+
 function decide(card: Card, d: 'like' | 'pass') {
+  countSwipe()
   returning.value = null
   if (pinned.value === card.id) pinned.value = null
   const m = store.decide(card, d)
@@ -81,6 +97,7 @@ function decide(card: Card, d: 'like' | 'pass') {
   }
 }
 function press(d: 'like' | 'pass', e?: Event) {
+  if (adOpen.value) return closeAd()
   if (!top.value || loading.value) return
   bounce(e?.currentTarget as Element)
   if (topRef.value) topRef.value.fling(d)
@@ -137,6 +154,7 @@ function onKey(e: KeyboardEvent) {
     if (e.key === 'Escape') matched.value = null
     return
   }
+  if (adOpen.value && e.key === 'Escape') return closeAd()
   const t = e.target as HTMLElement
   if (t.closest('input, textarea, select')) return
   if (e.key === 'ArrowRight') { e.preventDefault(); press('like') }
@@ -213,6 +231,7 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
           @upgrade="upgrade('A nota de cada fator da compatibilidade é do Plus.')"
         />
       </template>
+      <DeckAdCard v-if="adOpen && !store.isPlus" @close="closeAd" @upgrade="closeAd(); upgrade('Swipe sem anúncios é um recurso do Plus.')" />
       <p v-if="ignored > 0 && !loading" class="ignored">
         <Sparkles :size="13" aria-hidden="true" /> {{ ignored }} {{ ignored === 1 ? 'filtro avançado ignorado' : 'filtros avançados ignorados' }} (Plus)
       </p>
@@ -281,7 +300,7 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
 .glass-pill { white-space: nowrap; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-btn); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
 .now-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 2.5rem; }
 .now-pill svg { color: var(--status-procurando); }
-.now-count { min-width: 1.2rem; height: 1.2rem; padding: 0 4px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); font-size: 0.6875rem; font-weight: 800; }
+.now-count { min-width: 1.2rem; height: 1.2rem; padding: 0 4px; display: inline-grid; place-items: center; border-radius: var(--radius-full); background: var(--color-brand); color: var(--color-on-brand); font-size: 0.6875rem; font-weight: 800; }
 @media (max-width: 24rem) {
   .bar-right .icon-btn { width: 2.25rem; height: 2.25rem; }
   .logo { font-size: 1.375rem; }
@@ -338,13 +357,17 @@ const onlineNow = computed(() => availabilityService.lookingNow().length)
 .plus-mark {
   position: absolute; top: -2px; right: -2px;
   width: 18px; height: 18px; display: grid; place-items: center;
-  border-radius: 50%; background: var(--color-brand); color: #fff;
+  border-radius: 50%; background: var(--color-brand); color: var(--color-on-brand);
   box-shadow: 0 0 0 2px #000;
 }
 .round:not(.round--like) { background: rgb(20 20 24 / 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .round--pass { color: var(--color-pass); }
-.round--like { color: var(--color-brand); background: #000; box-shadow: 0 10px 30px rgb(0 0 0 / 0.6); }
-.round--like:hover:not(:disabled) { background: #111; color: var(--color-brand-2); }
+.round--like {
+  width: 5rem; height: 5rem;
+  color: var(--color-brand); background: #000;
+  box-shadow: inset 0 0 0 2px var(--color-brand), var(--glow-brand), 0 10px 30px rgb(0 0 0 / 0.6);
+}
+.round--like:hover:not(:disabled) { background: var(--color-brand); color: var(--color-on-brand); }
 
 /* match */
 .match-scrim {

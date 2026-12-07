@@ -2,7 +2,7 @@ import { createTimeline, splitText, stagger, utils } from 'animejs'
 import { reduceMotion } from '@/shared/lib/motion'
 
 const HEART = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 4.4 2.5 1-1.4 2.4-2.5 4.4-2.5 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>'
-const COLORS = ['#7c3aed', '#8b5cf6', '#6d28d9', '#a78bfa', '#9333ea']
+const COLORS = ['#a6ff00', '#c8ff5c', '#ffffff', '#d4d4d8', '#6fae00']
 
 /**
  * Coreografia do "Deu match!" (Anime.js): as letras do título caem com elástico,
