@@ -3,7 +3,7 @@ import { Check, Minus } from 'lucide-vue-next'
 import AppHeader from '@/shared/components/AppHeader.vue'
 import { useFinduo } from '@/stores/finduo'
 import { FREE_FOREVER, PLAN_LIMITS, PLUS_FEATURES, PLUS_PRICE } from '@/domain/plans'
-import { confirmAction, toast } from '@/shared/composables/feedback'
+import { confirmAction, feedback } from '@/shared/composables/feedback'
 
 const app = useFinduo()
 
@@ -14,16 +14,14 @@ const LIMITS = [
   { label: 'Times criados', key: 'teams' as const },
 ]
 
-function activate() {
-  app.setPlan('plus')
-  toast('Plus ativado em modo demonstração. Nenhuma cobrança.')
+async function activate() {
+  feedback(await app.setPlan('plus'), 'Plus ativado em modo demonstração. Nenhuma cobrança.')
 }
 
 async function deactivate() {
   const yes = await confirmAction({ title: 'Voltar pro grátis?', body: 'Você perde os benefícios do Plus neste aparelho. Dá pra ativar de novo quando quiser.', confirm: 'Voltar pro grátis' })
   if (!yes) return
-  app.setPlan('free')
-  toast('Você voltou pro plano grátis.')
+  feedback(await app.setPlan('free'), 'Você voltou pro plano grátis.')
 }
 </script>
 

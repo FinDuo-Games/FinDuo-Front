@@ -3,7 +3,7 @@ import { Check, Gamepad2, Sparkles } from 'lucide-vue-next'
 import Sheet from '@/shared/components/Sheet.vue'
 import { useFinduo } from '@/stores/finduo'
 import { PLUS_FEATURES, PLUS_PRICE } from '@/domain/plans'
-import { confirmAction, toast } from '@/shared/composables/feedback'
+import { confirmAction, feedback } from '@/shared/composables/feedback'
 
 /** Oferta do FinDuo Plus. Modo demonstração: ativar só troca o plano neste aparelho, sem cobrança. */
 defineProps<{ open: boolean; reason?: string }>()
@@ -12,18 +12,14 @@ const emit = defineEmits<{ close: [] }>()
 const app = useFinduo()
 const PERKS = PLUS_FEATURES.slice(0, 5)
 
-function activate() {
-  app.setPlan('plus')
-  toast('Plus ativado em modo demonstração. Nenhuma cobrança.')
-  emit('close')
+async function activate() {
+  if (feedback(await app.setPlan('plus'), 'Plus ativado em modo demonstração. Nenhuma cobrança.')) emit('close')
 }
 
 async function deactivate() {
   const yes = await confirmAction({ title: 'Voltar pro grátis?', body: 'Você perde os benefícios do Plus neste aparelho. Dá pra ativar de novo quando quiser.', confirm: 'Voltar pro grátis' })
   if (!yes) return
-  app.setPlan('free')
-  toast('Você voltou pro plano grátis.')
-  emit('close')
+  if (feedback(await app.setPlan('free'), 'Você voltou pro plano grátis.')) emit('close')
 }
 </script>
 
