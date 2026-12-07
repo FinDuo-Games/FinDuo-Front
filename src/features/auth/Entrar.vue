@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-vue-next'
+import { ageOf, MIN_AGE, requestPasswordReset } from '@/services/auth.service'
 import { useFinduo } from '@/stores/finduo'
 import { animate, reduceMotion } from '@/shared/lib/motion'
 import HoloBackdrop from './HoloBackdrop.vue'
@@ -10,13 +11,15 @@ const store = useFinduo()
 const router = useRouter()
 const route = useRoute()
 
-type Mode = 'entrar' | 'criar'
+type Mode = 'entrar' | 'criar' | 'recuperar'
 const mode = ref<Mode>(route.query.modo === 'criar' ? 'criar' : 'entrar')
 
 /* formulário */
 const nick = ref('')
 const email = ref(store.account?.email ?? '')
 const password = ref('')
+const birthDate = ref('')
+const today = new Date().toISOString().slice(0, 10)
 const showPassword = ref(false)
 const tried = ref(false)
 const loading = ref(false)
@@ -28,6 +31,7 @@ const emailError = computed(() => {
   return ''
 })
 const passwordError = computed(() => {
+  if (mode.value === 'recuperar') return ''
   if (!password.value) return 'Digite sua senha.'
   if (mode.value === 'criar' && password.value.length < 8) return 'Use pelo menos 8 caracteres.'
   return ''
@@ -39,7 +43,19 @@ const nickError = computed(() => {
   if (t.length < 3) return 'O nick precisa de pelo menos 3 letras.'
   return ''
 })
-const firstError = computed(() => (nickError.value ? 'nick' : emailError.value ? 'email' : passwordError.value ? 'password' : ''))
+const birthError = computed(() => {
+  if (mode.value !== 'criar') return ''
+  if (!birthDate.value) return 'Informe sua data de nascimento.'
+  if (ageOf(birthDate.value) < MIN_AGE) return `O FinDuo é pra quem tem ${MIN_AGE} anos ou mais.`
+  return ''
+})
+const firstError = computed(() => (nickError.value ? 'nick' : birthError.value ? 'birth' : emailError.value ? 'email' : passwordError.value ? 'password' : ''))
+
+const LABEL: Record<Mode, [string, string]> = {
+  entrar: ['Entrar', 'Entrando…'],
+  criar: ['Criar conta', 'Criando conta…'],
+  recuperar: ['Enviar link', 'Enviando…'],
+}
 
 function switchMode(m: Mode) {
   if (m === mode.value) return
@@ -58,8 +74,19 @@ async function submit() {
     return
   }
   loading.value = true
+  if (mode.value === 'recuperar') {
+    try {
+      await requestPasswordReset(email.value)
+      notice.value = 'Se existir uma conta com esse e-mail, enviamos um link pra criar uma senha nova. Confira a caixa de entrada e o spam.'
+    } catch (e) {
+      notice.value = e instanceof Error ? e.message : 'Não deu pra enviar agora. Tente de novo.'
+    } finally {
+      loading.value = false
+    }
+    return
+  }
   try {
-    await store.signIn(email.value, mode.value === 'criar' ? nick.value : undefined, undefined, password.value)
+    await store.signIn(email.value, mode.value === 'criar' ? nick.value : undefined, undefined, password.value, mode.value === 'criar' ? birthDate.value : undefined)
     const back = typeof route.query.volta === 'string' && route.query.volta.startsWith('/') ? route.query.volta : '/'
     router.replace(mode.value === 'criar' ? '/bem-vindo' : back)
   } catch (e) {
@@ -98,6 +125,15 @@ async function submit() {
             <span v-if="tried && nickError" id="nick-err" class="field-error">{{ nickError }}</span>
           </label>
 
+          <label v-if="mode === 'criar'" class="field">
+            <span>Data de nascimento</span>
+            <input
+              id="birth" v-model="birthDate" class="input" type="date" :max="today" min="1900-01-01" autocomplete="bday"
+              :aria-invalid="tried && !!birthError" aria-describedby="birth-err"
+            />
+            <span v-if="tried && birthError" id="birth-err" class="field-error">{{ birthError }}</span>
+          </label>
+
           <label class="field">
             <span>E-mail</span>
             <input
@@ -107,10 +143,12 @@ async function submit() {
             <span v-if="tried && emailError" id="email-err" class="field-error">{{ emailError }}</span>
           </label>
 
-          <label class="field">
+          <p v-if="mode === 'recuperar'" class="notice">Digite o e-mail da conta. Enviamos um link pra criar uma senha nova.</p>
+
+          <label v-if="mode !== 'recuperar'" class="field">
             <span class="label-row">
               Senha
-              <button v-if="mode === 'entrar'" type="button" class="link" @click="notice = 'Recuperação por e-mail chega junto com o servidor. Por enquanto, crie uma conta nova.'">Esqueci a senha</button>
+              <button v-if="mode === 'entrar'" type="button" class="link" @click="switchMode('recuperar')">Esqueci a senha</button>
             </span>
             <span class="password">
               <input
@@ -131,11 +169,12 @@ async function submit() {
 
         <button class="btn btn--lg btn--block" type="submit" :disabled="loading">
           <LoaderCircle v-if="loading" :size="18" class="spin" aria-hidden="true" />
-          {{ loading ? (mode === 'entrar' ? 'Entrando…' : 'Criando conta…') : (mode === 'entrar' ? 'Entrar' : 'Criar conta') }}
+          {{ loading ? LABEL[mode][1] : LABEL[mode][0] }}
         </button>
 
         <p class="switch">
-          <template v-if="mode === 'entrar'">Não tem conta? <button type="button" class="link" @click="switchMode('criar')">Cadastre-se</button></template>
+          <template v-if="mode === 'recuperar'">Lembrou? <button type="button" class="link" @click="switchMode('entrar')">Voltar pra entrar</button></template>
+          <template v-else-if="mode === 'entrar'">Não tem conta? <button type="button" class="link" @click="switchMode('criar')">Cadastre-se</button></template>
           <template v-else>Já tem conta? <button type="button" class="link" @click="switchMode('entrar')">Entrar</button></template>
         </p>
         <p v-if="mode === 'criar'" class="terms">Ao criar a conta você concorda com os Termos de uso e a Política de privacidade.</p>

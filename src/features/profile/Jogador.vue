@@ -18,6 +18,7 @@ import ReviewSheet from '@/shared/components/ReviewSheet.vue'
 import ReportSheet from '@/shared/components/ReportSheet.vue'
 import ShareSheet from '@/shared/components/ShareSheet.vue'
 import EmptyState from '@/shared/components/EmptyState.vue'
+import { friendsService } from '@/services/friends.service'
 import PlusSheet from '@/features/plus/PlusSheet.vue'
 import { hoursLabel, weeklyOverlap } from '@/domain/availability'
 import { gameLabel } from '@/domain/games'
@@ -74,6 +75,16 @@ async function block() {
 }
 
 const load = simulatedLoad()
+
+async function addFriend() {
+  if (!u.value) return
+  try {
+    await friendsService.add({ id: props.id, name: u.value.tag, photo: u.value.photo })
+    toast(friendsService.statusOf(props.id) === 'friend' ? `${u.value.tag} agora é seu amigo.` : 'Pedido de amizade enviado.')
+  } catch {
+    toast('Não deu pra enviar o pedido.', 'erro')
+  }
+}
 </script>
 
 <template>
@@ -82,6 +93,7 @@ const load = simulatedLoad()
       <button class="icon-btn" aria-label="Mais opções" :aria-expanded="menu" @click="menu = !menu"><MoreHorizontal :size="22" aria-hidden="true" /></button>
       <Transition :css="false" @enter="drop.enter" @leave="drop.leave">
         <div v-if="menu" class="menu" role="menu">
+          <button v-if="!blocked && friendsService.statusOf(id) === 'none'" role="menuitem" @click="menu = false; addFriend()"><UserPlus :size="16" aria-hidden="true" /> Adicionar amigo</button>
           <button role="menuitem" @click="menu = false; reportOpen = true"><Flag :size="16" aria-hidden="true" /> Denunciar perfil</button>
           <button v-if="!blocked" role="menuitem" class="danger" @click="block"><Ban :size="16" aria-hidden="true" /> Bloquear</button>
           <button v-else role="menuitem" @click="menu = false; safety.unblock(id); toast('Desbloqueado.')"><UserX :size="16" aria-hidden="true" /> Desbloquear</button>

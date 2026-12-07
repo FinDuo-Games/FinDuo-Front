@@ -2,6 +2,7 @@
  * Conversas (matches e diretas). Envio local com estados (enviando → enviada → entregue → lida).
  * Respostas de jogadores de demonstração vêm do simulador, marcadas como simulação e desligáveis.
  */
+import { maskProfanity } from '@/shared/lib/profanity'
 import { reactive } from 'vue'
 import { hash, pickBy, uid } from '@/domain/hash'
 import { ME, fail, ok, type ChatMessage, type Conversation, type MessageKind, type Result, type UserId } from '@/domain/types'
@@ -111,7 +112,7 @@ export function send(convId: string, input: SendInput, now = Date.now()): Result
   if (!c) return fail('Conversa não encontrada.')
   const peer = peerOf(c)
   if (peer?.userIds.some(isBlocked)) return fail('Você bloqueou esse jogador. Desbloqueie pra conversar.')
-  const text = input.text.trim()
+  const text = maskProfanity(input.text.trim())
   let kind: MessageKind = input.kind ?? 'text'
   if (kind === 'text' && !text) return fail('Escreva uma mensagem.')
   if (text.length > 500) return fail('Use até 500 caracteres.')
