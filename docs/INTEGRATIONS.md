@@ -31,7 +31,7 @@ verificado vai num cookie `HttpOnly` assinado, e o app guarda o perfil e os jogo
 
 Pra ligar:
 
-1. Crie a chave em https://steamcommunity.com/dev/apikey (grátis, com uma conta Steam). Domínio: `finduo-three.vercel.app`.
+1. Crie a chave em https://steamcommunity.com/dev/apikey (grátis, com uma conta Steam). Domínio: `finduo.com.br`.
 2. No Vercel → projeto → Settings → Environment Variables, adicione:
    - `STEAM_API_KEY`: a chave
    - `STEAM_SESSION_SECRET`: um texto aleatório com 32+ caracteres (ex.: gerado por um gerenciador de senhas)
